@@ -1,22 +1,27 @@
 {
   "name": "dynamic-table-pkg",
   "version": "0.1.0",
-  "description": "A React dynamic table with built-in pagination",
+  "description": "A React dynamic table with built-in pagination and Tailwind CSS styling",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles.css": "./dist/style.css"
+  },
   "files": [
     "dist",
     "src"
   ],
   "sideEffects": [
     "*.css",
+    "*.scss",
     "src/global.css"
   ],
-  "peerDependencies": {
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0"
-  },
   "scripts": {
     "build": "vite build",
     "prepublishOnly": "npm run build",
@@ -26,11 +31,30 @@
     "react",
     "table",
     "pagination",
-    "component"
+    "component",
+    "dynamic-table",
+    "tailwindcss",
+    "react-component",
+    "typescript"
   ],
   "author": "Aarish Jafri",
   "license": "MIT",
   "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/dynamic-table-pkg"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/dynamic-table-pkg/issues"
+  },
+  "homepage": "https://github.com/your-username/dynamic-table-pkg#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",

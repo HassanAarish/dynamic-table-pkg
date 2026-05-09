@@ -17,11 +17,17 @@ export default defineConfig({
     },
     rollupOptions: {
       // Make sure externals are not bundled
-      external: ["react", "react-dom"],
+      external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
         globals: {
           react: "React",
           "react-dom": "ReactDOM",
+          "react/jsx-runtime": "jsxRuntime",
+        },
+        // Ensure CSS is extracted
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name === "style.css") return "styles.css";
+          return assetInfo.name || "assets/[name]-[hash][extname]";
         },
       },
     },
