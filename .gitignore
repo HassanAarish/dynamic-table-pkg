@@ -1,2 +1,37 @@
+# Dependencies
 node_modules
+
+# Build output
+dist
+
+# Lock files (keep package-lock.json in git, but you can ignore it if you prefer)
 package-lock.json
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+
+# TypeScript
+*.tsbuildinfo
+
+# Optional: If you use these
+# .eslintcache
+# .cache

@@ -16,7 +16,6 @@ export default defineConfig({
       fileName: (format) => `index.${format === "es" ? "mjs" : "cjs"}`,
     },
     rollupOptions: {
-      // Make sure externals are not bundled
       external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
         globals: {
@@ -24,9 +23,8 @@ export default defineConfig({
           "react-dom": "ReactDOM",
           "react/jsx-runtime": "jsxRuntime",
         },
-        // Ensure CSS is extracted
         assetFileNames: (assetInfo) => {
-          if (assetInfo.name === "style.css") return "styles.css";
+          if (assetInfo.name === "style.css") return "dynamic-table-pkg.css";
           return assetInfo.name || "assets/[name]-[hash][extname]";
         },
       },
