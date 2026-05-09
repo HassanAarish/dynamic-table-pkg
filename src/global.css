@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* Your custom breakpoints */
+@theme {
+  --breakpoint-s_phone: 319px;
+  --breakpoint-m_phone: 374px;
+  --breakpoint-phone: 429px;
+  --breakpoint-tablet: 767px;
+  --breakpoint-laptop: 1024px;
+  --breakpoint-laptop-lg: 1300px;
+  --breakpoint-desktop: 1439px;
+  --breakpoint-4k: 1919px;
+
+  /* Your theme colors */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-table-border: #e5e7eb;
+  --color-table-header: #f9fafb;
+  --color-table-row-hover: #f3f4f6;
+}
+
+/* 
+  Base component styles using Tailwind utilities
+  These provide structure but can be overridden by users
+*/
+@layer components {
+  /* Table wrapper */
+  .dt-wrapper {
+    @apply w-full overflow-hidden rounded-lg shadow-sm;
+  }
+
+  /* Table */
+  .dt-table {
+    @apply min-w-full divide-y divide-table-border;
+  }
+
+  /* Table header */
+  .dt-thead {
+    @apply bg-table-header;
+  }
+
+  .dt-th {
+    @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
+  }
+
+  /* Table body */
+  .dt-tbody {
+    @apply bg-white divide-y divide-table-border;
+  }
+
+  .dt-td {
+    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
+  }
+
+  .dt-tr {
+    @apply transition-colors duration-150;
+  }
+
+  .dt-tr:hover {
+    @apply bg-table-row-hover;
+  }
+
+  /* States */
+  .dt-loading,
+  .dt-empty {
+    @apply px-6 py-12 text-center text-sm text-gray-500;
+  }
+
+  .dt-loading-wrapper {
+    @apply flex items-center justify-center gap-2;
+  }
+
+  .dt-spinner {
+    @apply animate-spin h-5 w-5 text-gray-500;
+  }
+}
+
+/* 
+  Responsive overrides
+  These apply at different breakpoints
+*/
+@layer utilities {
+  /* Small phones */
+  @media (max-width: theme("breakpoint.s_phone")) {
+    .dt-th,
+    .dt-td {
+      @apply px-3 py-2 text-xs;
+    }
+  }
+
+  /* Tablet and mobile */
+  @media (max-width: theme("breakpoint.tablet")) {
+    .dt-pagination-container {
+      @apply flex-col items-center;
+    }
+  }
+
+  /* Desktop and up */
+  @media (min-width: theme("breakpoint.desktop")) {
+    .dt-table {
+      @apply text-base;
+    }
+  }
+}
