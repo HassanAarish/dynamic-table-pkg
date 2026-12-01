@@ -114,9 +114,12 @@ Release steps:
 1. In `CHANGELOG.md`, rename `[Unreleased]` to the new version and today's date, add a fresh empty `[Unreleased]` section, and update the comparison links at the bottom.
 2. Commit the changelog: `git commit -am "docs: changelog for vX.Y.Z"`.
 3. Bump the version, which also creates a commit and a `vX.Y.Z` git tag: `npm version patch|minor|major`.
-4. Publish (this builds first): `npm publish`.
-5. Push the commit and tag: `git push --follow-tags`.
-6. Create a GitHub release for the tag and paste in the changelog entry.
+4. Push the commit and tag: `git push --follow-tags`.
+5. On GitHub, create a release for the `vX.Y.Z` tag, paste in the changelog entry, and click **Publish release**.
+
+Publishing the release starts the [Publish to npm](.github/workflows/publish.yml) workflow. It checks that the tag matches the version in `package.json`, runs the type check and tests, builds, and publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), with no npm token needed. Follow it in the **Actions** tab. If it fails, nothing is published; fix the problem and use **Re-run jobs**.
+
+Dependency updates come in automatically as Dependabot pull requests every Monday (see `.github/dependabot.yml`). Merge them once CI is green.
 
 ## License
 

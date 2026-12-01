@@ -1,0 +1,50 @@
+# Dependabot opens pull requests to keep dependencies up to date.
+# CI runs on each one, so you can merge it once the checks are green.
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # npm packages (package.json / package-lock.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Bundle all minor and patch updates into one weekly pull request.
+      # Major updates still get their own pull request, since they can break things.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # React is a peer dependency: the devDependency only needs to match a
+      # supported version, so skip major React upgrades until the peer range
+      # in package.json is updated on purpose.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+
+  # Actions used in .github/workflows (e.g. actions/checkout)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
