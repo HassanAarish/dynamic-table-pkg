@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-01
+
 ### Fixed
 
 - The rows-per-page selector no longer disappears when all rows fit on one page. Users can now switch back to a smaller page size. ([#1](https://github.com/HassanAarish/dynamic-table-pkg/issues/1))
@@ -46,6 +48,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/HassanAarish/dynamic-table-pkg/releases/tag/v0.1.0
