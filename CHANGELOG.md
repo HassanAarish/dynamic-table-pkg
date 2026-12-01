@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 ### Fixed
 
 - The stylesheet (`dist/dynamic-table-pkg.css`) no longer includes Tailwind's global reset (Preflight). Importing it used to restyle the host app's `html`, `body`, headings, buttons and other elements. A small reset that applies only to the table and pagination elements replaces it.
@@ -36,5 +38,6 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/HassanAarish/dynamic-table-pkg/releases/tag/v0.1.0
