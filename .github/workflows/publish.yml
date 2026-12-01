@@ -22,10 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # No `registry-url` here on purpose: it writes an .npmrc with a token
+      # placeholder that overrides trusted publishing and makes `npm publish`
+      # fail with E404. npm uses https://registry.npmjs.org by default.
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       # Trusted publishing needs a recent npm CLI
       - run: npm install -g npm@latest
