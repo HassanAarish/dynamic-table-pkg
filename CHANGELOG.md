@@ -7,9 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-01
+
 ### Added
 
-- A live demo app in [`examples/demo`](examples/demo) showing client-side and server-side pagination. It opens in the browser on StackBlitz, and the README links to it and shows a screenshot.
+- A [live demo](https://stackblitz.com/github/HassanAarish/dynamic-table-pkg/tree/main/examples/demo?file=src%2FApp.tsx) that runs in the browser on StackBlitz, showing client-side and server-side pagination. Its source is in [`examples/demo`](https://github.com/HassanAarish/dynamic-table-pkg/tree/main/examples/demo).
+- A screenshot and a link to the live demo at the top of the README.
+
+### Fixed
+
+- Links in the README (license, contributing guide, changelog, etc.) now use full GitHub addresses, so they also work on the npm package page.
+
+### Maintenance
+
+- Dependabot also keeps the demo app up to date, including the `dynamic-table-pkg` version it uses.
 
 ## [0.1.3] - 2026-12-01
 
@@ -69,7 +80,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...v0.1.1

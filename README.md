@@ -3,8 +3,8 @@
 [![npm version](https://img.shields.io/npm/v/dynamic-table-pkg.svg)](https://www.npmjs.com/package/dynamic-table-pkg)
 [![npm downloads](https://img.shields.io/npm/dm/dynamic-table-pkg.svg)](https://www.npmjs.com/package/dynamic-table-pkg)
 [![CI](https://github.com/HassanAarish/dynamic-table-pkg/actions/workflows/ci.yml/badge.svg)](https://github.com/HassanAarish/dynamic-table-pkg/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/CONTRIBUTING.md)
 
 A lightweight React table component with built-in pagination, loading and empty states, and ready-made styles built with Tailwind CSS. It's written in TypeScript.
 
@@ -38,7 +38,7 @@ The demo shows both ways of using the table:
 - **Client-side pagination:** 48 users passed in with `data`, with a search filter and custom cell renderers (role badges and status dots).
 - **Server-side pagination:** products loaded one page at a time with `fetchData` from a pretend API with a random delay, so you can see the loading state.
 
-It opens in an online editor, so you can change the code and see the result straight away. The demo's source is in [`examples/demo`](examples/demo). To run it on your own machine:
+It opens in an online editor, so you can change the code and see the result straight away. The demo's source is in [`examples/demo`](https://github.com/HassanAarish/dynamic-table-pkg/tree/main/examples/demo). To run it on your own machine:
 
 ```bash
 git clone https://github.com/HassanAarish/dynamic-table-pkg.git
@@ -339,14 +339,14 @@ Contributions are welcome: bug reports, feature ideas, documentation and code.
 
 - 🐛 **Found a bug?** [Open a bug report](https://github.com/HassanAarish/dynamic-table-pkg/issues/new?template=bug_report.yml)
 - 💡 **Have an idea?** [Request a feature](https://github.com/HassanAarish/dynamic-table-pkg/issues/new?template=feature_request.yml)
-- 🔧 **Want to send code?** Read the [contributing guide](CONTRIBUTING.md) for setup, coding guidelines and the pull request process.
-- 🔒 **Security problem?** Please report it privately. See [SECURITY.md](SECURITY.md).
+- 🔧 **Want to send code?** Read the [contributing guide](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/CONTRIBUTING.md) for setup, coding guidelines and the pull request process.
+- 🔒 **Security problem?** Please report it privately. See [SECURITY.md](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/SECURITY.md).
 
-Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Everyone taking part is expected to follow the [Code of Conduct](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/CODE_OF_CONDUCT.md).
 
 ## Changelog and versioning
 
-Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Every release is listed in [CHANGELOG.md](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/CHANGELOG.md).
 
 This package follows [Semantic Versioning](https://semver.org/):
 
@@ -358,7 +358,7 @@ While the version is below `1.0.0`, a minor release may include breaking changes
 
 ## License
 
-[MIT](LICENSE) © Aarish Jafri
+[MIT](https://github.com/HassanAarish/dynamic-table-pkg/blob/main/LICENSE) © Aarish Jafri
 
 ---
 
