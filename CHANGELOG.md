@@ -7,13 +7,22 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-01
+
+### Added
+
+- Releases are now published from GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements), so you can verify on npm that each version was built from this repository.
+
 ### Changed
 
 - In `package.json` `exports`, the `types` entry now comes first, as TypeScript recommends, so type definitions are always found.
 - `package.json` itself is now exported, so tools can read `dynamic-table-pkg/package.json`.
-- Releases are now published to npm automatically from GitHub Actions when a GitHub release is published, using npm trusted publishing with provenance.
+
+### Maintenance
+
+- Releases are published to npm automatically when a GitHub release is published, using npm trusted publishing (no npm tokens).
 - Added Dependabot, which opens weekly pull requests to keep dependencies and GitHub Actions up to date.
-- Renamed `vite.config.ts` to `vite.config.mts`. This stops the Vite warning about ES module syntax in a CommonJS file during builds, and doesn't affect people who install the package.
+- Renamed `vite.config.ts` to `vite.config.mts`. This stops a Vite warning during builds and doesn't affect people who install the package.
 
 ## [0.1.2] - 2026-12-01
 
@@ -56,7 +65,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/HassanAarish/dynamic-table-pkg/releases/tag/v0.1.0
