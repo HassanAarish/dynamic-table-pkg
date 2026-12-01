@@ -7,11 +7,12 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.cjs"
     },
-    "./dist/dynamic-table-pkg.css": "./dist/dynamic-table-pkg.css"
+    "./dist/dynamic-table-pkg.css": "./dist/dynamic-table-pkg.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
