@@ -1,5 +1,5 @@
-import React from "react";
-import { PaginationProps } from "@/src/types";
+import React, { useId } from "react";
+import type { PaginationProps } from "../../types";
 
 const DOTS = "...";
 function generatePages(
@@ -40,9 +40,19 @@ export const Pagination: React.FC<PaginationProps> = ({
   siblingCount = 1,
   className,
 }) => {
-  if (totalPages <= 1) return null;
+  // Unique per instance, so several tables on one page don't share an id
+  const pageSizeSelectId = useId();
 
-  const pages = generatePages(currentPage, totalPages, siblingCount);
+  const showPageButtons = totalPages > 1;
+  const showPageSizeSelector = Boolean(onPageSizeChange && pageSizeOptions?.length);
+
+  // Keep the bar while the page-size selector is available, even on a single
+  // page; otherwise users who pick a large page size can't switch back.
+  if (!showPageButtons && !showPageSizeSelector) return null;
+
+  const pages = showPageButtons
+    ? generatePages(currentPage, totalPages, siblingCount)
+    : [];
 
   // Base button classes
   const baseButtonClass =
@@ -57,6 +67,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       className={`dt-pagination-container flex items-center justify-between px-4 py-3 sm:px-6 ${className ?? ""}`}
       aria-label="Table pagination"
     >
+      {showPageButtons && (
       <ul className="flex items-center gap-1 -space-x-px">
         {/* Previous Button */}
         <li>
@@ -118,15 +129,16 @@ export const Pagination: React.FC<PaginationProps> = ({
           </button>
         </li>
       </ul>
+      )}
 
       {/* Page Size Selector */}
-      {onPageSizeChange && pageSizeOptions && (
-        <div className="flex items-center gap-2">
-          <label htmlFor="page-size" className="text-sm text-gray-700">
+      {showPageSizeSelector && onPageSizeChange && pageSizeOptions && (
+        <div className="ml-auto flex items-center gap-2">
+          <label htmlFor={pageSizeSelectId} className="text-sm text-gray-700">
             Rows per page:
           </label>
           <select
-            id="page-size"
+            id={pageSizeSelectId}
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="block rounded-md border-0 py-1.5 pl-3 pr-10 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-primary sm:text-sm sm:leading-6 transition-shadow duration-150"

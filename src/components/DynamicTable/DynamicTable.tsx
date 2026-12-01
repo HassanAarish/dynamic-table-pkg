@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { DynamicTableProps, Column } from "@/src/types";
+import { useState, useEffect } from "react";
+import type { DynamicTableProps } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
 
 export function DynamicTable<T extends { id?: string | number }>({
@@ -18,45 +18,59 @@ export function DynamicTable<T extends { id?: string | number }>({
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [internalData, setInternalData] = useState<T[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  // Rows and total count loaded by `fetchData` (server-side mode only)
+  const [serverRows, setServerRows] = useState<T[]>([]);
+  const [serverTotalCount, setServerTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
+  const totalCount = data ? data.length : serverTotalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
 
-  // Client‑side slicing if `data` is provided
-  useEffect(() => {
-    if (data) {
-      setInternalData(data);
-      setTotalCount(data?.length);
-    }
-  }, [data]);
+  // If the data shrinks (e.g. after filtering) and the current page no longer
+  // exists, show the last page that does instead of an empty table.
+  const currentPage = totalPages > 0 ? Math.min(page, totalPages) : page;
 
-  // Server‑side fetching
-  const fetchPageData = useCallback(async () => {
-    if (!fetchData) return;
-    setLoading(true);
-    try {
-      const result = await fetchData(page, pageSize);
-      setInternalData(result?.rows || []);
-      setTotalCount(result?.totalCount || 0);
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (currentPage !== page) {
+      setPage(currentPage);
+      onPageChange?.(currentPage);
     }
+  }, [currentPage, page]);
+
+  // Server-side fetching
+  useEffect(() => {
+    if (!fetchData) {
+      setLoading(false);
+      return;
+    }
+
+    // Ignore responses that arrive after page/pageSize/fetchData have changed,
+    // so a slow earlier request can't overwrite newer data.
+    let isStale = false;
+    setLoading(true);
+
+    Promise.resolve()
+      .then(() => fetchData(page, pageSize))
+      .then((result) => {
+        if (isStale) return;
+        setServerRows(result?.rows ?? []);
+        setServerTotalCount(result?.totalCount ?? 0);
+      })
+      .catch((error) => {
+        if (!isStale) console.error("Failed to fetch data:", error);
+      })
+      .finally(() => {
+        if (!isStale) setLoading(false);
+      });
+
+    return () => {
+      isStale = true;
+    };
   }, [fetchData, page, pageSize]);
 
-  useEffect(() => {
-    if (fetchData) {
-      fetchPageData();
-    }
-  }, [fetchPageData]);
-
-  // Determine which rows to display in client‑side mode
   const displayData = data
-    ? internalData?.slice((page - 1) * pageSize, page * pageSize)
-    : internalData;
+    ? data.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    : serverRows;
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -135,7 +149,7 @@ export function DynamicTable<T extends { id?: string | number }>({
       </table>
 
       <Pagination
-        currentPage={page}
+        currentPage={currentPage}
         totalPages={totalPages}
         pageSize={pageSize}
         onPageChange={handlePageChange}
