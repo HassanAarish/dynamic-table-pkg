@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- A live demo app in [`examples/demo`](examples/demo) showing client-side and server-side pagination. It opens in the browser on StackBlitz, and the README links to it and shows a screenshot.
+
 ## [0.1.3] - 2026-12-01
 
 ### Added

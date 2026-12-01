@@ -34,6 +34,22 @@ updates:
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
 
+  # The demo app in examples/demo. Keeps it on the latest published
+  # dynamic-table-pkg version, plus its own React and Vite versions.
+  - package-ecosystem: npm
+    directory: /examples/demo
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(demo)"
+    groups:
+      demo:
+        patterns:
+          - "*"
+
   # Actions used in .github/workflows (e.g. actions/checkout)
   - package-ecosystem: github-actions
     directory: /

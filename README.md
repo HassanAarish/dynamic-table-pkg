@@ -8,8 +8,13 @@
 
 A lightweight React table component with built-in pagination, loading and empty states, and ready-made styles built with Tailwind CSS. It's written in TypeScript.
 
+**[▶ Try the live demo](https://stackblitz.com/github/HassanAarish/dynamic-table-pkg/tree/main/examples/demo?file=src%2FApp.tsx)**: runs in your browser, nothing to install.
+
+[![Screenshot of dynamic-table-pkg showing a paginated user table with role badges, status indicators, page buttons and a rows-per-page selector](https://raw.githubusercontent.com/HassanAarish/dynamic-table-pkg/main/.github/assets/demo.png)](https://stackblitz.com/github/HassanAarish/dynamic-table-pkg/tree/main/examples/demo?file=src%2FApp.tsx)
+
 ## Contents
 
+- [Live demo](#live-demo)
 - [Features](#features)
 - [Installation](#installation)
 - [Setup](#setup)
@@ -23,6 +28,24 @@ A lightweight React table component with built-in pagination, loading and empty 
 - [Contributing](#contributing)
 - [Changelog and versioning](#changelog-and-versioning)
 - [License](#license)
+
+## Live demo
+
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/HassanAarish/dynamic-table-pkg/tree/main/examples/demo?file=src%2FApp.tsx)
+
+The demo shows both ways of using the table:
+
+- **Client-side pagination:** 48 users passed in with `data`, with a search filter and custom cell renderers (role badges and status dots).
+- **Server-side pagination:** products loaded one page at a time with `fetchData` from a pretend API with a random delay, so you can see the loading state.
+
+It opens in an online editor, so you can change the code and see the result straight away. The demo's source is in [`examples/demo`](examples/demo). To run it on your own machine:
+
+```bash
+git clone https://github.com/HassanAarish/dynamic-table-pkg.git
+cd dynamic-table-pkg/examples/demo
+npm install
+npm run dev
+```
 
 ## Features
 
