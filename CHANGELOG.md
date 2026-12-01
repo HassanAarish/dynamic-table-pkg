@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Server-side fetch errors now show an accessible error row with Retry instead of stale or empty data; `onError` and `renderError` allow custom handling and content.
+
 ## [0.1.4] - 2026-12-01
 
 ### Added

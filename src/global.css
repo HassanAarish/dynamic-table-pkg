@@ -112,8 +112,14 @@
 
   /* States */
   .dt-loading,
-  .dt-empty {
+  .dt-empty,
+  .dt-error {
     @apply px-6 py-12 text-center text-sm text-gray-500;
+  }
+
+  .dt-retry {
+    @apply cursor-pointer rounded border border-table-border px-3 py-1 text-sm text-gray-900;
+    font: inherit;
   }
 
   .dt-loading-wrapper {

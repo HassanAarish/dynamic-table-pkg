@@ -34,6 +34,9 @@ export interface DynamicTableProps<T = any> {
   className?: string;
   tableClassName?: string;
   paginationClassName?: string;
+  // Server-side error handling
+  onError?: (error: unknown) => void;
+  renderError?: (error: unknown, retry: () => void) => React.ReactNode;
   // Callbacks
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;

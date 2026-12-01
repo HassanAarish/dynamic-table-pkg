@@ -137,14 +137,13 @@ describe("DynamicTable", () => {
   });
 
   test("does not crash when fetchData throws synchronously", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onError = vi.fn();
     const fetchData = () => {
       throw new Error("boom");
     };
-    render(<DynamicTable columns={columns} fetchData={fetchData as never} />);
-    await waitFor(() => expect(screen.getByText("No data available")).toBeTruthy());
-    expect(error).toHaveBeenCalled();
-    error.mockRestore();
+    render(<DynamicTable columns={columns} fetchData={fetchData as never} onError={onError} />);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Failed to load data."));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "boom" }));
   });
 
   test("loads rows with fetchData (server-side)", async () => {
@@ -155,5 +154,96 @@ describe("DynamicTable", () => {
     render(<DynamicTable columns={columns} fetchData={fetchData} pageSize={10} />);
     await waitFor(() => expect(screen.getByText("Server p1 s10")).toBeTruthy());
     expect(fetchData).toHaveBeenCalledWith(1, 10);
+  });
+});
+
+
+describe("server-side error recovery", () => {
+  test("shows an accessible error instead of empty data and retries the same request", async () => {
+    const error = new Error("offline");
+    const fetchData = vi.fn()
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce({ rows: makeRows(1), totalCount: 1 });
+    const onError = vi.fn();
+    render(<DynamicTable columns={columns} fetchData={fetchData} pageSize={5} onError={onError} />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Failed to load data.");
+    expect(alert.closest("td")?.colSpan).toBe(columns.length);
+    expect(alert.closest("td")?.className).toBe("dt-error");
+    expect(screen.queryByText("No data available")).toBeNull();
+    expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await screen.findByText("Row 1");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetchData.mock.calls).toEqual([[1, 5], [1, 5]]);
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  test("removes the previous page's rows and retries the failed page", async () => {
+    const fetchData = vi.fn()
+      .mockResolvedValueOnce({ rows: [{ id: 1, name: "page one" }], totalCount: 20 })
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ rows: [{ id: 2, name: "page two" }], totalCount: 20 });
+    render(<DynamicTable columns={columns} fetchData={fetchData} pageSize={5} />);
+    await screen.findByText("page one");
+    fireEvent.click(screen.getByLabelText("Page 2"));
+    await screen.findByRole("alert");
+    expect(screen.queryByText("page one")).toBeNull();
+    expect(screen.getByLabelText("Page 2").getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await screen.findByText("page two");
+    expect(fetchData.mock.calls).toEqual([[1, 5], [2, 5], [2, 5]]);
+  });
+
+  test("passes even a null rejection to custom error content and its retry handler", async () => {
+    const fetchData = vi.fn().mockRejectedValueOnce(null)
+      .mockResolvedValueOnce({ rows: [], totalCount: 0 });
+    const onError = vi.fn();
+    const renderError = vi.fn((_error: unknown, retry: () => void) => (
+      <button onClick={retry}>Try again</button>
+    ));
+    render(<DynamicTable columns={columns} fetchData={fetchData} onError={onError} renderError={renderError} />);
+    await screen.findByRole("alert");
+    expect(renderError).toHaveBeenCalledWith(null, expect.any(Function));
+    expect(onError).toHaveBeenCalledExactlyOnceWith(null);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByText("No data available");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  test("ignores a stale rejection after a newer request succeeds", async () => {
+    let rejectOld!: (error: Error) => void;
+    const oldFetch = vi.fn(() => new Promise<{ rows: Row[]; totalCount: number }>((_resolve, reject) => {
+      rejectOld = reject;
+    }));
+    const newFetch = vi.fn().mockResolvedValue({ rows: makeRows(1), totalCount: 1 });
+    const onError = vi.fn();
+    const { rerender } = render(<DynamicTable columns={columns} fetchData={oldFetch} onError={onError} />);
+    await waitFor(() => expect(oldFetch).toHaveBeenCalledTimes(1));
+    rerender(<DynamicTable columns={columns} fetchData={newFetch} onError={onError} />);
+    await screen.findByText("Row 1");
+    await act(async () => rejectOld(new Error("stale failure")));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("Row 1")).toBeTruthy();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  test("uses the latest onError callback without restarting the pending fetch", async () => {
+    let rejectRequest!: (error: Error) => void;
+    const fetchData = vi.fn(() => new Promise<{ rows: Row[]; totalCount: number }>((_resolve, reject) => {
+      rejectRequest = reject;
+    }));
+    const oldOnError = vi.fn();
+    const newOnError = vi.fn();
+    const { rerender } = render(<DynamicTable columns={columns} fetchData={fetchData} onError={oldOnError} />);
+    await waitFor(() => expect(fetchData).toHaveBeenCalledTimes(1));
+    rerender(<DynamicTable columns={columns} fetchData={fetchData} onError={newOnError} />);
+    const error = new Error("offline");
+    await act(async () => rejectRequest(error));
+    expect(newOnError).toHaveBeenCalledExactlyOnceWith(error);
+    expect(oldOnError).not.toHaveBeenCalled();
+    expect(fetchData).toHaveBeenCalledTimes(1);
   });
 });
