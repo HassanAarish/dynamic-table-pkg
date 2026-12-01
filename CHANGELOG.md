@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Fixed
+
+- The stylesheet (`dist/dynamic-table-pkg.css`) no longer includes Tailwind's global reset (Preflight). Importing it used to restyle the host app's `html`, `body`, headings, buttons and other elements. A small reset that applies only to the table and pagination elements replaces it.
+
+### Added
+
+- `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
+- GitHub issue templates, a pull request template and a CI workflow that type-checks, tests and builds every pull request.
+- A starter test suite for `DynamicTable`.
+
+### Changed
+
+- Upgraded all dev dependencies to their latest versions, including TypeScript 7, Vite 8.4, Vitest 5 and jsdom 31. `npm install` now works on a fresh clone without `--legacy-peer-deps`.
+- Added `@typescript/typescript6`, because `vite-plugin-dts` still needs the TypeScript 6 compiler API to generate type definitions.
+- Developing the package now needs Node.js 22.22 or newer (`.nvmrc` included). This doesn't affect people who install the package.
+- `npm test` now runs once and exits. Use `npm run test:watch` for watch mode.
+
+## [0.1.0] - 2026-05-09
+
+### Added
+
+- First release.
+- `DynamicTable` component with client-side (`data`) and server-side (`fetchData`) pagination.
+- `Pagination` component with page-size selector and ellipsis handling.
+- Loading and empty states.
+- Custom cell renderers via `Column.render`.
+- TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
+- Default styles built with Tailwind CSS v4.
+
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HassanAarish/dynamic-table-pkg/releases/tag/v0.1.0

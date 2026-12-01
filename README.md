@@ -1,18 +1,39 @@
 # dynamic-table-pkg
 
-A modern, highly customizable React dynamic table component with built-in pagination, loading states, and Tailwind CSS styling out of the box.
+[![npm version](https://img.shields.io/npm/v/dynamic-table-pkg.svg)](https://www.npmjs.com/package/dynamic-table-pkg)
+[![npm downloads](https://img.shields.io/npm/dm/dynamic-table-pkg.svg)](https://www.npmjs.com/package/dynamic-table-pkg)
+[![CI](https://github.com/HassanAarish/dynamic-table-pkg/actions/workflows/ci.yml/badge.svg)](https://github.com/HassanAarish/dynamic-table-pkg/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+A lightweight React table component with built-in pagination, loading and empty states, and ready-made styles built with Tailwind CSS. It's written in TypeScript.
+
+## Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Setup](#setup)
+- [Usage](#usage)
+  - [Client-side pagination](#1-client-side-pagination)
+  - [Server-side pagination](#2-server-side-pagination)
+  - [Using Pagination on its own](#3-using-pagination-on-its-own)
+- [API reference](#api-reference)
+- [Styling and customization](#styling-and-customization)
+- [Compatibility](#compatibility)
+- [Contributing](#contributing)
+- [Changelog and versioning](#changelog-and-versioning)
+- [License](#license)
 
 ## Features
 
-- **Client-side & Server-side Data**: Pass all your data at once, or provide a fetch function for server-side pagination.
-- **Built-in Pagination**: Includes a complete pagination component with page size selection and ellipsis logic.
-- **Tailwind CSS Styling**: Beautiful default styles powered by Tailwind CSS, fully responsive.
-- **Custom Renderers**: Easily customize cell contents with custom render functions.
-- **TypeScript Ready**: Written in TypeScript with full type definitions exported.
+- **Client-side and server-side data:** pass all your data at once, or a fetch function that loads one page at a time.
+- **Built-in pagination:** page buttons with ellipsis (`…`) for long ranges, and a rows-per-page selector.
+- **Ready-made styles:** responsive default styles that don't change the rest of your app.
+- **Custom cell renderers:** render any React content inside a cell.
+- **TypeScript:** full type definitions are included.
+- **ESM and CommonJS:** works with modern bundlers and with `require`.
 
 ## Installation
-
-Install the package via npm, yarn, or pnpm:
 
 ```bash
 npm install dynamic-table-pkg
@@ -22,25 +43,28 @@ yarn add dynamic-table-pkg
 pnpm add dynamic-table-pkg
 ```
 
+`react` and `react-dom` (version 18 or 19) are peer dependencies, so your app must already have them installed.
+
 ## Setup
 
-To use the default Tailwind CSS styles, import the CSS file in your application's entry point (e.g., `main.tsx`, `App.tsx`, or `_app.tsx`):
+Import the stylesheet once, in your app's entry point (for example `main.tsx`, `App.tsx`, or `app/layout.tsx` in Next.js):
 
 ```tsx
 import "dynamic-table-pkg/dist/dynamic-table-pkg.css";
 ```
 
+The stylesheet only styles the table and pagination. It doesn't reset or change your app's global styles, and you don't need Tailwind CSS installed in your own project.
+
 ## Usage
 
-### 1. Client-Side Pagination
+### 1. Client-side pagination
 
-If you have all the data available locally, simply pass the `data` array and the component will handle pagination automatically.
+If all your data is already loaded, pass the `data` array. The table splits it into pages for you.
 
 **TypeScript (TSX)**
 
 ```tsx
-import React from "react";
-import { DynamicTable, Column } from "dynamic-table-pkg";
+import { DynamicTable, type Column } from "dynamic-table-pkg";
 import "dynamic-table-pkg/dist/dynamic-table-pkg.css";
 
 interface User {
@@ -57,11 +81,7 @@ const columns: Column<User>[] = [
   {
     key: "role",
     header: "Role",
-    render: (row) => (
-      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
-        {row.role}
-      </span>
-    ),
+    render: (row) => <strong>{row.role}</strong>,
   },
 ];
 
@@ -73,15 +93,12 @@ const data: User[] = [
 
 export default function App() {
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Users</h1>
-      <DynamicTable
-        columns={columns}
-        data={data}
-        pageSize={5}
-        pageSizeOptions={[5, 10, 20]}
-      />
-    </div>
+    <DynamicTable
+      columns={columns}
+      data={data}
+      pageSize={5}
+      pageSizeOptions={[5, 10, 20]}
+    />
   );
 }
 ```
@@ -89,7 +106,6 @@ export default function App() {
 **JavaScript (JSX)**
 
 ```jsx
-import React from "react";
 import { DynamicTable } from "dynamic-table-pkg";
 import "dynamic-table-pkg/dist/dynamic-table-pkg.css";
 
@@ -97,47 +113,32 @@ const columns = [
   { key: "id", header: "ID" },
   { key: "name", header: "Name" },
   { key: "email", header: "Email" },
-  {
-    key: "role",
-    header: "Role",
-    render: (row) => (
-      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
-        {row.role}
-      </span>
-    ),
-  },
+  { key: "role", header: "Role", render: (row) => <strong>{row.role}</strong> },
 ];
 
 const data = [
   { id: 1, name: "John Doe", email: "john@example.com", role: "Admin" },
   { id: 2, name: "Jane Smith", email: "jane@example.com", role: "User" },
-  // ... more data
 ];
 
 export default function App() {
-  return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Users</h1>
-      <DynamicTable
-        columns={columns}
-        data={data}
-        pageSize={5}
-        pageSizeOptions={[5, 10, 20]}
-      />
-    </div>
-  );
+  return <DynamicTable columns={columns} data={data} pageSize={5} />;
 }
 ```
 
-### 2. Server-Side Pagination
+### 2. Server-side pagination
 
-For large datasets, use the `fetchData` prop to load data on demand. The table will automatically display a loading spinner while fetching.
+For large datasets, pass a `fetchData` function. The table calls it with the current page (starting from 1) and page size, and shows a loading spinner while it waits.
+
+`fetchData` must return `{ rows, totalCount }`, where `totalCount` is the total number of rows on the server, not just on this page.
+
+> **Tip:** define `fetchData` outside your component, or wrap it in `useCallback`. If you pass a new function on every render, the table fetches again each time your component re-renders.
 
 **TypeScript (TSX)**
 
 ```tsx
-import React from "react";
-import { DynamicTable, Column } from "dynamic-table-pkg";
+import { useCallback } from "react";
+import { DynamicTable, type Column } from "dynamic-table-pkg";
 import "dynamic-table-pkg/dist/dynamic-table-pkg.css";
 
 interface Product {
@@ -149,158 +150,209 @@ interface Product {
 const columns: Column<Product>[] = [
   { key: "id", header: "Product ID" },
   { key: "title", header: "Title" },
-  {
-    key: "price",
-    header: "Price",
-    render: (row) => `$${row.price.toFixed(2)}`,
-  },
+  { key: "price", header: "Price", render: (row) => `$${row.price.toFixed(2)}` },
 ];
 
-export default function ServerSideTable() {
-  const fetchProducts = async (page: number, pageSize: number) => {
-    // Replace with your actual API call
-    const response = await fetch(
-      `/api/products?page=${page}&limit=${pageSize}`
-    );
+export default function ProductsTable() {
+  const fetchProducts = useCallback(async (page: number, pageSize: number) => {
+    const response = await fetch(`/api/products?page=${page}&limit=${pageSize}`);
     const data = await response.json();
-
     return {
-      rows: data.items, // The array of data for the current page
-      totalCount: data.total, // The total number of items in the database
+      rows: data.items as Product[], // rows for this page
+      totalCount: data.total as number, // total rows on the server
     };
-  };
+  }, []);
 
-  return (
-    <DynamicTable
-      columns={columns}
-      fetchData={fetchProducts}
-      initialPage={1}
-      pageSize={10}
-    />
-  );
+  return <DynamicTable columns={columns} fetchData={fetchProducts} pageSize={10} />;
 }
 ```
 
 **JavaScript (JSX)**
 
 ```jsx
-import React from "react";
 import { DynamicTable } from "dynamic-table-pkg";
 import "dynamic-table-pkg/dist/dynamic-table-pkg.css";
 
 const columns = [
   { key: "id", header: "Product ID" },
   { key: "title", header: "Title" },
-  {
-    key: "price",
-    header: "Price",
-    render: (row) => `$${row.price.toFixed(2)}`,
-  },
+  { key: "price", header: "Price", render: (row) => `$${row.price.toFixed(2)}` },
 ];
 
-export default function ServerSideTable() {
-  const fetchProducts = async (page, pageSize) => {
-    // Replace with your actual API call
-    const response = await fetch(
-      `/api/products?page=${page}&limit=${pageSize}`
-    );
-    const data = await response.json();
+// Defined outside the component, so it isn't re-created on every render
+async function fetchProducts(page, pageSize) {
+  const response = await fetch(`/api/products?page=${page}&limit=${pageSize}`);
+  const data = await response.json();
+  return { rows: data.items, totalCount: data.total };
+}
 
-    return {
-      rows: data.items, // The array of data for the current page
-      totalCount: data.total, // The total number of items in the database
-    };
-  };
+export default function ProductsTable() {
+  return <DynamicTable columns={columns} fetchData={fetchProducts} pageSize={10} />;
+}
+```
+
+### 3. Using Pagination on its own
+
+The `Pagination` component is exported too, so you can use it with your own lists or grids:
+
+```tsx
+import { useState } from "react";
+import { Pagination } from "dynamic-table-pkg";
+
+export function MyList({ items }: { items: string[] }) {
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   return (
-    <DynamicTable
-      columns={columns}
-      fetchData={fetchProducts}
-      initialPage={1}
-      pageSize={10}
-    />
+    <>
+      <ul>
+        {items.slice((page - 1) * pageSize, page * pageSize).map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <Pagination
+        currentPage={page}
+        totalPages={Math.ceil(items.length / pageSize)}
+        onPageChange={setPage}
+      />
+    </>
   );
 }
 ```
 
-## API Reference
+## API reference
 
-### `DynamicTableProps`
+### `<DynamicTable>` props (`DynamicTableProps<T>`)
 
-| Prop                  | Type                                              | Default           | Description                                           |
-| :-------------------- | :------------------------------------------------ | :---------------- | :---------------------------------------------------- |
-| `columns`             | `Column<T>[]`                                     | **Required**      | Array of column definitions                           |
-| `data`                | `T[]`                                             | `undefined`       | Array of data for client-side pagination              |
-| `fetchData`           | `(page, pageSize) => Promise<{rows, totalCount}>` | `undefined`       | Function to fetch data for server-side pagination     |
-| `initialPage`         | `number`                                          | `1`               | The initial active page                               |
-| `pageSize`            | `number`                                          | `10`              | The number of rows per page                           |
-| `pageSizeOptions`     | `number[]`                                        | `[5, 10, 20, 50]` | Available options for the page size dropdown          |
-| `loading`             | `boolean`                                         | `false`           | Force external loading state (useful for server-side) |
-| `className`           | `string`                                          | `undefined`       | Additional CSS classes for the main wrapper           |
-| `tableClassName`      | `string`                                          | `undefined`       | Additional CSS classes for the `<table>` element      |
-| `paginationClassName` | `string`                                          | `undefined`       | Additional CSS classes for the pagination component   |
-| `onPageChange`        | `(page: number) => void`                          | `undefined`       | Callback fired when the page changes                  |
-| `onPageSizeChange`    | `(size: number) => void`                          | `undefined`       | Callback fired when the page size changes             |
+| Prop                  | Type                                                       | Default           | Description                                                           |
+| :-------------------- | :--------------------------------------------------------- | :---------------- | :-------------------------------------------------------------------- |
+| `columns`             | `Column<T>[]`                                              | **Required**      | The table's columns                                                   |
+| `data`                | `T[]`                                                      | -                 | All rows, for client-side pagination                                  |
+| `fetchData`           | `(page, pageSize) => Promise<{ rows: T[]; totalCount: number }>` | -           | Loads one page of rows, for server-side pagination                    |
+| `initialPage`         | `number`                                                   | `1`               | The page shown first                                                  |
+| `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page                                   |
+| `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector                                 |
+| `loading`             | `boolean`                                                  | -                 | When set, controls the loading state instead of the built-in one      |
+| `className`           | `string`                                                   | -                 | Extra classes for the outer wrapper                                   |
+| `tableClassName`      | `string`                                                   | -                 | Extra classes for the `<table>` element                               |
+| `paginationClassName` | `string`                                                   | -                 | Extra classes for the pagination bar                                  |
+| `onPageChange`        | `(page: number) => void`                                   | -                 | Called when the page changes                                          |
+| `onPageSizeChange`    | `(size: number) => void`                                   | -                 | Called when the rows-per-page value changes                           |
+
+Pass either `data` or `fetchData`, not both. If a row has an `id` field, it's used as the React key for that row.
 
 ### `Column<T>`
 
-| Property   | Type                                         | Default      | Description                                                                                     |
-| :--------- | :------------------------------------------- | :----------- | :---------------------------------------------------------------------------------------------- |
-| `key`      | `string`                                     | **Required** | Unique key for the column, typically matching a property in your data object                    |
-| `header`   | `string`                                     | **Required** | The text to display in the table header                                                         |
-| `render`   | `(row: T, index: number) => React.ReactNode` | `undefined`  | Custom render function for the cell content                                                     |
-| `sortable` | `boolean`                                    | `undefined`  | Flag indicating if the column is sortable (Note: UI for sorting may need custom implementation) |
+| Property   | Type                                         | Default      | Description                                                         |
+| :--------- | :------------------------------------------- | :----------- | :------------------------------------------------------------------ |
+| `key`      | `string`                                     | **Required** | Unique column key. By default, the cell shows `row[key]`           |
+| `header`   | `string`                                     | **Required** | Text shown in the column header                                     |
+| `render`   | `(row: T, index: number) => React.ReactNode` | -            | Custom cell content. `index` is the row's position on the current page |
+| `sortable` | `boolean`                                    | -            | Reserved for future sorting support. It currently has no effect     |
 
-## Customization
+### `<Pagination>` props (`PaginationProps`)
 
-The table relies on standard class names that can be targeted for overriding styles. You can also pass custom Tailwind classes through the `className`, `tableClassName`, and `paginationClassName` props.
+| Prop               | Type                     | Default      | Description                                                    |
+| :----------------- | :----------------------- | :----------- | :------------------------------------------------------------- |
+| `currentPage`      | `number`                 | **Required** | The active page, starting from 1                               |
+| `totalPages`       | `number`                 | **Required** | Total number of pages. Nothing is shown when this is 1 or less |
+| `onPageChange`     | `(page: number) => void` | **Required** | Called with the new page number                                |
+| `pageSize`         | `number`                 | -            | Current value of the rows-per-page selector                    |
+| `pageSizeOptions`  | `number[]`               | -            | Choices in the rows-per-page selector                          |
+| `onPageSizeChange` | `(size: number) => void` | -            | Shows the rows-per-page selector when set together with `pageSizeOptions` |
+| `siblingCount`     | `number`                 | `1`          | Number of page buttons shown on each side of the current page  |
+| `className`        | `string`                 | -            | Extra classes for the pagination bar                           |
+
+## Styling and customization
+
+There are two ways to change how the table looks.
+
+**1. Pass your own classes** with the `className`, `tableClassName` and `paginationClassName` props.
+
+**2. Override the built-in classes** in your own CSS. The package's styles are in CSS cascade layers, so any normal (un-layered) CSS you write wins over them without needing `!important`.
+
+| Class                      | Element                          |
+| :------------------------- | :------------------------------- |
+| `.dt-wrapper`              | Outer wrapper                    |
+| `.dt-table`                | `<table>`                        |
+| `.dt-thead`, `.dt-th`      | Header row and header cells      |
+| `.dt-tbody`                | `<tbody>`                        |
+| `.dt-tr`, `.dt-td`         | Body rows and cells              |
+| `.dt-loading`, `.dt-spinner` | Loading state                  |
+| `.dt-empty`                | "No data available" state        |
+| `.dt-pagination-container` | Pagination bar (`<nav>`)         |
+
+```css
+/* Example: a darker header and roomier cells */
+.dt-thead { background: #111827; }
+.dt-th    { color: #f9fafb; }
+.dt-td    { padding: 1.25rem 1.5rem; }
+```
+
+The theme colours are CSS variables you can override too:
+
+```css
+:root {
+  --color-primary: #7c3aed;        /* active page button */
+  --color-primary-hover: #6d28d9;
+  --color-table-border: #e5e7eb;
+  --color-table-header: #f9fafb;
+  --color-table-row-hover: #f3f4f6;
+}
+```
+
+## Compatibility
+
+| Requirement | Supported                                         |
+| :---------- | :------------------------------------------------ |
+| React       | 18 and 19                                         |
+| Module formats | ESM (`import`) and CommonJS (`require`)        |
+| TypeScript  | Type definitions included                         |
+| Browsers    | Modern evergreen browsers (Chrome, Edge, Firefox, Safari) |
+
+## Contributing
+
+Contributions are welcome: bug reports, feature ideas, documentation and code.
+
+- 🐛 **Found a bug?** [Open a bug report](https://github.com/HassanAarish/dynamic-table-pkg/issues/new?template=bug_report.yml)
+- 💡 **Have an idea?** [Request a feature](https://github.com/HassanAarish/dynamic-table-pkg/issues/new?template=feature_request.yml)
+- 🔧 **Want to send code?** Read the [contributing guide](CONTRIBUTING.md) for setup, coding guidelines and the pull request process.
+- 🔒 **Security problem?** Please report it privately. See [SECURITY.md](SECURITY.md).
+
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Changelog and versioning
+
+Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+
+This package follows [Semantic Versioning](https://semver.org/):
+
+- **Patch** releases (`0.1.x`) fix bugs.
+- **Minor** releases (`0.x.0`) add features.
+- **Major** releases (`x.0.0`) contain breaking changes.
+
+While the version is below `1.0.0`, a minor release may include breaking changes. They are always called out in the changelog.
 
 ## License
 
-MIT
-
-## 🎯 Support & Community
-
-If you find this package helpful, please consider supporting its development:
-
-- ⭐ **Star the Repository** - [Give it a star on GitHub](https://github.com/HassanAarish/dynamic-table-pkg) to show your appreciation
-- 🐛 **Report Issues** - Found a bug? [Open an issue](https://github.com/HassanAarish/dynamic-table-pkg/issues) and help improve the package
-- 💡 **Feature Requests** - Have an idea for a new feature? [Submit a feature request](https://github.com/HassanAarish/dynamic-table-pkg/issues)
-- 🔧 **Contribute** - Pull requests are welcome! Fork the repo and submit your improvements
-- 📢 **Share** - Tell your colleagues and friends about this package
-
-## 🔔 Follow for More Packages
-
-I regularly build and publish high-quality React components and utility packages. Follow me to stay updated:
-
-- 👤 **GitHub** - [Follow @HassanAarish](https://github.com/HassanAarish) for more open-source projects
-- 💼 **LinkedIn** - [Connect with me on LinkedIn](https://www.linkedin.com/in/aarish-jafri-developer/) for professional updates
-
-## 💬 Need a Custom Package?
-
-If you have a specific requirement or need a custom React component/package built for your project, feel free to reach out! I'm available for:
-
-- 🎨 Custom component development
-- 📦 NPM package creation
-- 🔧 Feature additions to existing packages
-- 📚 Technical consulting for React projects
-
-**Contact me on LinkedIn:** [Aarish Jafri - Developer](https://www.linkedin.com/in/aarish-jafri-developer/)
+[MIT](LICENSE) © Aarish Jafri
 
 ---
 
-## 📊 Package Stats
+## Support the project
 
-- ⭐ **Stars**: Show your support by starring the repo
-- 📥 **Downloads**: Check out [npm trends](https://www.npmjs.com/package/dynamic-table-pkg)
-- 🔄 **Updates**: Watch the repo for new releases
+If this package saves you time:
 
----
+- ⭐ [Star the repository](https://github.com/HassanAarish/dynamic-table-pkg) on GitHub
+- 📢 Tell your colleagues and friends about it
 
-**If this package saved you time, please give it a ⭐!**
+## About the author
+
+I build and publish React components and utility packages. Follow along for more:
+
+- 👤 **GitHub:** [@HassanAarish](https://github.com/HassanAarish)
+- 💼 **LinkedIn:** [Aarish Jafri](https://www.linkedin.com/in/aarish-jafri-developer/)
+
+**Need a custom package?** I'm available for custom React component development, npm package creation, feature additions to existing packages, and technical consulting. Get in touch on [LinkedIn](https://www.linkedin.com/in/aarish-jafri-developer/).
 
 Made with ❤️ by [Aarish Jafri](https://github.com/HassanAarish)
-
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-black?style=for-the-badge&logo=github)](https://github.com/HassanAarish)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/aarish-jafri-developer/)
-[![npm](https://img.shields.io/badge/npm-Package-red?style=for-the-badge&logo=npm)](https://www.npmjs.com/package/dynamic-table-pkg)

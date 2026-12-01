@@ -4,8 +4,6 @@ node_modules
 # Build output
 dist
 
-# Lock files (keep package-lock.json in git, but you can ignore it if you prefer)
-package-lock.json
 # Environment files
 .env
 .env.local
