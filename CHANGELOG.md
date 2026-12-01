@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- The rows-per-page selector no longer disappears when all rows fit on one page. Users can now switch back to a smaller page size. ([#1](https://github.com/HassanAarish/dynamic-table-pkg/issues/1))
+- When `data` gets shorter (for example after filtering), the table moves to the last page that still exists instead of showing an empty table. `onPageChange` is called with the new page. ([#2](https://github.com/HassanAarish/dynamic-table-pkg/issues/2))
+- With `fetchData`, a slow response for a page the user has already left no longer overwrites the newer page's rows. ([#3](https://github.com/HassanAarish/dynamic-table-pkg/issues/3))
+- Each table's rows-per-page selector now has a unique `id`, so several tables on one page no longer produce duplicate ids. ([#4](https://github.com/HassanAarish/dynamic-table-pkg/issues/4))
+- A `fetchData` function that throws synchronously is now handled like a failed request instead of crashing the table.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed
