@@ -261,8 +261,8 @@ export function MyList({ items }: { items: string[] }) {
 | `paginationClassName` | `string`                                                   | -                 | Extra classes for the pagination bar                                  |
 | `onPageChange`        | `(page: number) => void`                                   | -                 | Called when the page changes                                          |
 | `onPageSizeChange`    | `(size: number) => void`                                   | -                 | Called when the rows-per-page value changes                           |
-| `onError` | `(error: unknown) => void` | - | Called when the current server-side request fails |
-| `renderError` | `(error: unknown, retry: () => void) => React.ReactNode` | - | Custom error content; `retry` repeats the failed page and page size |
+| `onError`             | `(error: unknown) => void`                                 | -                 | Called when the current server-side request fails                     |
+| `renderError`         | `(error: unknown, retry: () => void) => React.ReactNode`   | -                 | Custom error content; `retry` repeats the failed page and page size   |
 
 Pass either `data` or `fetchData`, not both. If a row has an `id` field, it's used as the React key for that row.
 
@@ -322,8 +322,8 @@ There are two ways to change how the table looks.
 | `.dt-tr`, `.dt-td`         | Body rows and cells              |
 | `.dt-loading`, `.dt-spinner` | Loading state                  |
 | `.dt-empty`                | "No data available" state        |
-| `.dt-error` | Server-side error cell |
-| `.dt-retry` | Default error retry button |
+| `.dt-error`                | Server-side error cell           |
+| `.dt-retry`                | Default error retry button       |
 | `.dt-pagination-container` | Pagination bar (`<nav>`)         |
 
 ```css

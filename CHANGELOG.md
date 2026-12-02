@@ -7,9 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
-- Server-side fetch errors now show an accessible error row with Retry instead of stale or empty data; `onError` and `renderError` allow custom handling and content.
+- When `fetchData` fails, the table now shows an accessible error row ("Failed to load data.") with a **Retry** button, instead of "No data available" or the previous page's rows. Retry loads the same page and page size again. ([#7](https://github.com/HassanAarish/dynamic-table-pkg/issues/7), [#9](https://github.com/HassanAarish/dynamic-table-pkg/pull/9), thanks [@snehaapratap](https://github.com/snehaapratap)!)
+- New optional props: `onError(error)` to report or log failures, and `renderError(error, retry)` to show your own error content.
+- New styling classes: `.dt-error` (the error cell) and `.dt-retry` (the default Retry button).
+
+### Changed
+
+- Failed requests are no longer logged with `console.error` automatically. The error is shown in the table and passed to `onError`, so use `onError` if you want to log or report it.
 
 ## [0.1.4] - 2026-12-01
 
@@ -84,7 +92,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.1...v0.1.2
