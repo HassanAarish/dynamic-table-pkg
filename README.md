@@ -261,8 +261,27 @@ export function MyList({ items }: { items: string[] }) {
 | `paginationClassName` | `string`                                                   | -                 | Extra classes for the pagination bar                                  |
 | `onPageChange`        | `(page: number) => void`                                   | -                 | Called when the page changes                                          |
 | `onPageSizeChange`    | `(size: number) => void`                                   | -                 | Called when the rows-per-page value changes                           |
+| `onError` | `(error: unknown) => void` | - | Called when the current server-side request fails |
+| `renderError` | `(error: unknown, retry: () => void) => React.ReactNode` | - | Custom error content; `retry` repeats the failed page and page size |
 
 Pass either `data` or `fetchData`, not both. If a row has an `id` field, it's used as the React key for that row.
+
+When `fetchData` throws or rejects, the table clears the previous rows and displays
+an accessible "Failed to load data." message with a **Retry** button. Retry loads
+the same page and page size again. Loading a page clears the error, and stale
+requests never display errors or call `onError`. Errors are no longer written to
+the console automatically; use `onError` to report them if needed.
+
+```tsx
+<DynamicTable
+  columns={columns}
+  fetchData={fetchData}
+  onError={(error) => console.error("Could not load products", error)}
+  renderError={(_error, retry) => (
+    <button type="button" onClick={retry}>Try loading products again</button>
+  )}
+/>
+```
 
 ### `Column<T>`
 
@@ -303,6 +322,8 @@ There are two ways to change how the table looks.
 | `.dt-tr`, `.dt-td`         | Body rows and cells              |
 | `.dt-loading`, `.dt-spinner` | Loading state                  |
 | `.dt-empty`                | "No data available" state        |
+| `.dt-error` | Server-side error cell |
+| `.dt-retry` | Default error retry button |
 | `.dt-pagination-container` | Pagination bar (`<nav>`)         |
 
 ```css

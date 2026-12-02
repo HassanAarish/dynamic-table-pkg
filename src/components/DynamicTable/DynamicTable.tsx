@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { DynamicTableProps } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
 
@@ -15,6 +15,8 @@ export function DynamicTable<T extends { id?: string | number }>({
   paginationClassName,
   onPageChange,
   onPageSizeChange,
+  onError,
+  renderError,
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -22,6 +24,14 @@ export function DynamicTable<T extends { id?: string | number }>({
   const [serverRows, setServerRows] = useState<T[]>([]);
   const [serverTotalCount, setServerTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  // Keep failure presence separate from its value: promises can reject with null.
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   const totalCount = data ? data.length : serverTotalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
@@ -40,6 +50,7 @@ export function DynamicTable<T extends { id?: string | number }>({
   // Server-side fetching
   useEffect(() => {
     if (!fetchData) {
+      setFailure(null);
       setLoading(false);
       return;
     }
@@ -48,6 +59,7 @@ export function DynamicTable<T extends { id?: string | number }>({
     // so a slow earlier request can't overwrite newer data.
     let isStale = false;
     setLoading(true);
+    setFailure(null);
 
     Promise.resolve()
       .then(() => fetchData(page, pageSize))
@@ -57,7 +69,10 @@ export function DynamicTable<T extends { id?: string | number }>({
         setServerTotalCount(result?.totalCount ?? 0);
       })
       .catch((error) => {
-        if (!isStale) console.error("Failed to fetch data:", error);
+        if (isStale) return;
+        setServerRows([]);
+        setFailure({ error });
+        onErrorRef.current?.(error);
       })
       .finally(() => {
         if (!isStale) setLoading(false);
@@ -66,7 +81,7 @@ export function DynamicTable<T extends { id?: string | number }>({
     return () => {
       isStale = true;
     };
-  }, [fetchData, page, pageSize]);
+  }, [fetchData, page, pageSize, retryCount]);
 
   const displayData = data
     ? data.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -82,6 +97,8 @@ export function DynamicTable<T extends { id?: string | number }>({
     setPage(1); // reset to first page
     onPageSizeChange?.(newSize);
   };
+
+  const retry = () => setRetryCount((count) => count + 1);
 
   const isLoading = externalLoading !== undefined ? externalLoading : loading;
 
@@ -123,6 +140,21 @@ export function DynamicTable<T extends { id?: string | number }>({
                     ></path>
                   </svg>
                   <span>Loading...</span>
+                </div>
+              </td>
+            </tr>
+          ) : !data && failure ? (
+            <tr>
+              <td colSpan={columns.length} className="dt-error">
+                <div role="alert">
+                  {renderError ? renderError(failure.error, retry) : (
+                    <>
+                      <span>Failed to load data.</span>{" "}
+                      <button type="button" className="dt-retry" onClick={retry}>
+                        Retry
+                      </button>
+                    </>
+                  )}
                 </div>
               </td>
             </tr>
