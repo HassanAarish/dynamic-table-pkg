@@ -394,7 +394,7 @@ If this package saves you time:
 
 I build and publish React components and utility packages. Follow along for more:
 
-- 🌐 **Portfolio:** [Aarish Jafri](https://portfolio-iota-swart-uusi40h021.vercel.app/)
+- 🌐 **Portfolio:** [Aarish Jafri](https://aarishjafri-dev.vercel.app/)
 - 👤 **GitHub:** [@HassanAarish](https://github.com/HassanAarish)
 - 💼 **LinkedIn:** [Aarish Jafri](https://www.linkedin.com/in/aarish-jafri-developer/)
 
