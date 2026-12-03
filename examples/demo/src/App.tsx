@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DynamicTable, type Column } from "dynamic-table-pkg";
+import { DynamicTable, type Column, type SortState } from "dynamic-table-pkg";
 import { users, type User, type Product } from "./data";
 import { fetchProducts } from "./fakeApi";
 
@@ -9,11 +9,12 @@ const REPO = "https://github.com/HassanAarish/dynamic-table-pkg";
 
 const userColumns: Column<User>[] = [
   { key: "id", header: "ID" },
-  { key: "name", header: "Name" },
-  { key: "email", header: "Email" },
+  { key: "name", header: "Name", sortable: true },
+  { key: "email", header: "Email", sortable: true },
   {
     key: "role",
     header: "Role",
+    sortable: true,
     render: (row) => <span className={`badge badge-${row.role.toLowerCase()}`}>{row.role}</span>,
   },
   {
@@ -46,8 +47,8 @@ function ClientSideDemo() {
           <h2>Client-side pagination</h2>
           <p>
             All {users.length} rows are passed in with <code>data</code>; the table splits them
-            into pages. Go to a later page, then type in the search box: the table moves back to
-            the last page that still exists.
+            into pages. Click a column header to sort all of them. Go to a later page, then type in the
+            search box: the table moves back to the last page that still exists.
           </p>
         </div>
         <input
@@ -67,6 +68,7 @@ function ClientSideDemo() {
         pageSizeOptions={[5, 10, 25, 50]}
         onPageChange={(page) => setLastEvent(`onPageChange(${page})`)}
         onPageSizeChange={(size) => setLastEvent(`onPageSizeChange(${size})`)}
+        onSortChange={(sort) => setLastEvent(sort ? `onSortChange(${sort.key}, ${sort.direction})` : "onSortChange(null)")}
       />
 
       <p className="event">
@@ -80,16 +82,18 @@ function ClientSideDemo() {
 
 const productColumns: Column<Product>[] = [
   { key: "id", header: "SKU" },
-  { key: "title", header: "Product" },
-  { key: "category", header: "Category" },
+  { key: "title", header: "Product", sortable: true },
+  { key: "category", header: "Category", sortable: true },
   {
     key: "price",
     header: "Price",
+    sortable: true,
     render: (row) => `$${row.price.toFixed(2)}`,
   },
   {
     key: "stock",
     header: "Stock",
+    sortable: true,
     render: (row) =>
       row.stock === 0 ? <span className="badge badge-out">Out of stock</span> : row.stock,
   },
@@ -109,9 +113,9 @@ function ServerSideDemo() {
   // useCallback: only create a new fetch function when the search changes,
   // so the table doesn't refetch on every re-render
   const fetchData = useCallback(
-    (page: number, pageSize: number) => {
+    (page: number, pageSize: number, sort: SortState | null) => {
       setRequests((n) => n + 1);
-      return fetchProducts(page, pageSize, debouncedSearch);
+      return fetchProducts(page, pageSize, debouncedSearch, sort);
     },
     [debouncedSearch]
   );
@@ -123,8 +127,8 @@ function ServerSideDemo() {
           <h2>Server-side pagination</h2>
           <p>
             <code>fetchData</code> loads one page at a time from a pretend API with a random
-            300–1200&nbsp;ms delay. Click through pages quickly: slow, out-of-date responses are
-            ignored, so the rows always match the selected page.
+            300–1200&nbsp;ms delay, and the pretend server sorts when you click a header. Click through
+            pages quickly: slow, out-of-date responses are ignored, so the rows always match the selected page.
           </p>
         </div>
         <input

@@ -1,3 +1,4 @@
+import type { SortState } from "dynamic-table-pkg";
 import { products, type Product } from "./data";
 
 /**
@@ -10,7 +11,8 @@ import { products, type Product } from "./data";
 export async function fetchProducts(
   page: number,
   pageSize: number,
-  search = ""
+  search = "",
+  sort: SortState | null = null
 ): Promise<{ rows: Product[]; totalCount: number }> {
   await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 900));
 
@@ -19,9 +21,19 @@ export async function fetchProducts(
     ? products.filter((p) => `${p.title} ${p.category} ${p.id}`.toLowerCase().includes(q))
     : products;
 
+  // A real API would sort in the database, e.g. ORDER BY / .sort({ price: -1 })
+  const sorted = sort
+    ? [...matching].sort((a, b) => {
+        const x = a[sort.key as keyof Product];
+        const y = b[sort.key as keyof Product];
+        const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+        return sort.direction === "asc" ? order : -order;
+      })
+    : matching;
+
   const start = (page - 1) * pageSize;
   return {
-    rows: matching.slice(start, start + pageSize),
+    rows: sorted.slice(start, start + pageSize),
     totalCount: matching.length,
   };
 }

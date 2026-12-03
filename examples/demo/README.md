@@ -2,8 +2,8 @@
 
 A small React app showing [dynamic-table-pkg](https://www.npmjs.com/package/dynamic-table-pkg) in action:
 
-- **Client-side pagination**: 48 users passed in with `data`, with a search filter and custom cell renderers.
-- **Server-side pagination**: products loaded one page at a time with `fetchData` from a pretend API with a random delay.
+- **Client-side pagination**: 48 users passed in with `data`, with sortable columns, a search filter and custom cell renderers.
+- **Server-side pagination**: products loaded one page at a time with `fetchData` from a pretend API with a random delay; sorting is done by the pretend API.
 
 ## Open it online
 

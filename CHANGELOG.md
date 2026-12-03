@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+
+- The live demo now uses 0.3.0 and shows column sorting, client-side and server-side.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

@@ -36,8 +36,8 @@ A lightweight React table component with built-in pagination, loading and empty 
 
 The demo shows both ways of using the table:
 
-- **Client-side pagination:** 48 users passed in with `data`, with a search filter and custom cell renderers (role badges and status dots).
-- **Server-side pagination:** products loaded one page at a time with `fetchData` from a pretend API with a random delay, so you can see the loading state.
+- **Client-side pagination:** 48 users passed in with `data`, with sortable columns, a search filter and custom cell renderers (role badges and status dots).
+- **Server-side pagination:** products loaded one page at a time with `fetchData` from a pretend API with a random delay, so you can see the loading state. Sorting a column asks the "server" for that order.
 
 It opens in an online editor, so you can change the code and see the result straight away. The demo's source is in [`examples/demo`](https://github.com/HassanAarish/dynamic-table-pkg/tree/main/examples/demo). To run it on your own machine:
 
