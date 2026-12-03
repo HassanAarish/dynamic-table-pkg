@@ -1,8 +1,23 @@
+export type SortDirection = "asc" | "desc";
+
+/** Which column the table is sorted by, and in which direction. */
+export interface SortState {
+  key: string;
+  direction: SortDirection;
+}
+
 export interface Column<T = any> {
   key: string;
   header: string;
   render?: (row: T, index: number) => React.ReactNode;
+  /** Let users sort the table by this column by clicking its header. */
   sortable?: boolean;
+  /**
+   * Custom ascending comparison for client-side sorting (the table reverses it for
+   * descending). By default, `row[key]` values are compared: numbers numerically, text
+   * naturally ("Item 2" before "Item 10"), dates by time, and empty values last.
+   */
+  sortFn?: (a: T, b: T) => number;
 }
 
 export interface PaginationProps {
@@ -20,11 +35,18 @@ export interface DynamicTableProps<T = any> {
   columns: Column<T>[];
   // Client‑side: pass all data
   data?: T[];
-  // Server‑side: pass a fetch function
+  // Server‑side: pass a fetch function. `sort` is the current sort (null when unsorted);
+  // sort the rows on your server accordingly.
   fetchData?: (
     page: number,
-    pageSize: number
+    pageSize: number,
+    sort: SortState | null
   ) => Promise<{ rows: T[]; totalCount: number }>;
+  // Sorting
+  /** The sort to start with, e.g. { key: "name", direction: "asc" }. */
+  defaultSort?: SortState;
+  /** Called when the user changes the sort; `null` means unsorted. */
+  onSortChange?: (sort: SortState | null) => void;
   // Pagination options
   initialPage?: number;
   pageSize?: number;
