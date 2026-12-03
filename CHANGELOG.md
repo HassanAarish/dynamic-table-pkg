@@ -7,8 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- Importing the package into a React Server Component, such as a Next.js App Router page, no longer crashes with "useState only works in Client Components". The built files now start with the `"use client"` directive, and the build fails if it's ever missing. ([#11](https://github.com/HassanAarish/dynamic-table-pkg/issues/11))
+
 ### Changed
 
+- The README now explains how to use the table in the Next.js App Router.
 - The live demo now uses 0.3.0 and shows column sorting, client-side and server-side.
 
 ## [0.3.0] - 2026-12-03

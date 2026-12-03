@@ -401,6 +401,38 @@ The theme colours are CSS variables you can override too:
 | Module formats | ESM (`import`) and CommonJS (`require`)        |
 | TypeScript  | Type definitions included                         |
 | Browsers    | Modern evergreen browsers (Chrome, Edge, Firefox, Safari) |
+| Next.js     | Pages Router and App Router (the components are marked `"use client"`) |
+
+### Next.js App Router
+
+The package is marked `"use client"`, so you can import `DynamicTable` straight into a server component and pass it plain data:
+
+```tsx
+// app/users/page.tsx (a server component)
+import { DynamicTable } from "dynamic-table-pkg";
+
+export default async function UsersPage() {
+  const users = await getUsers();
+  return <DynamicTable columns={[{ key: "name", header: "Name", sortable: true }]} data={users} />;
+}
+```
+
+Server components can't pass **functions** to client components, though. If you use `render`, `sortFn`, `fetchData`, `onPageChange` or `onSortChange`, put the table in your own client component and pass the data to it:
+
+```tsx
+// app/users/UsersTable.tsx
+"use client";
+import { DynamicTable, type Column } from "dynamic-table-pkg";
+
+const columns: Column<User>[] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "email", header: "Email", render: (u) => <a href={`mailto:${u.email}`}>{u.email}</a> },
+];
+
+export function UsersTable({ users }: { users: User[] }) {
+  return <DynamicTable columns={columns} data={users} />;
+}
+```
 
 ## Contributing
 
