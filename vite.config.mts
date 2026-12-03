@@ -27,6 +27,9 @@ export default defineConfig({
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
+        // The components use React hooks, so frameworks with React Server Components
+        // (e.g. the Next.js App Router) must treat this package as client code.
+        banner: '"use client";',
         globals: {
           react: "React",
           "react-dom": "ReactDOM",

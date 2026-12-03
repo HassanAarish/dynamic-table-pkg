@@ -7,8 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Fixed
+
+- Importing the package into a React Server Component, such as a Next.js App Router page, no longer crashes with "useState only works in Client Components". The built files now start with the `"use client"` directive, and the build fails if it's ever missing. ([#11](https://github.com/HassanAarish/dynamic-table-pkg/issues/11))
+
 ### Changed
 
+- The README now explains how to use the table in the Next.js App Router.
 - The live demo now uses 0.3.0 and shows column sorting, client-side and server-side.
 
 ## [0.3.0] - 2026-12-03
@@ -111,7 +118,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...v0.1.4
