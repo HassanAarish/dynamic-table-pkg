@@ -1,6 +1,17 @@
-import { useState, useEffect, useRef } from "react";
-import type { DynamicTableProps } from "../../types";
+import { useState, useEffect, useRef, useMemo } from "react";
+import type { DynamicTableProps, SortState } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
+import { nextSort, sortRows } from "../../utils/sort";
+
+/** Arrow showing a column's sort direction (both arrows, dimmed, when not sorted by it). */
+function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
+  return (
+    <svg className="dt-sort-icon" data-direction={direction ?? "none"} viewBox="0 0 10 14" aria-hidden="true">
+      <path d="M5 1 L9 5.5 H1 Z" opacity={direction === "desc" ? 0.25 : 1} />
+      <path d="M5 13 L1 8.5 H9 Z" opacity={direction === "asc" ? 0.25 : 1} />
+    </svg>
+  );
+}
 
 export function DynamicTable<T extends { id?: string | number }>({
   columns,
@@ -17,6 +28,8 @@ export function DynamicTable<T extends { id?: string | number }>({
   onPageSizeChange,
   onError,
   renderError,
+  defaultSort,
+  onSortChange,
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -27,6 +40,7 @@ export function DynamicTable<T extends { id?: string | number }>({
   // Keep failure presence separate from its value: promises can reject with null.
   const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [sort, setSort] = useState<SortState | null>(defaultSort ?? null);
   const onErrorRef = useRef(onError);
 
   useEffect(() => {
@@ -55,14 +69,14 @@ export function DynamicTable<T extends { id?: string | number }>({
       return;
     }
 
-    // Ignore responses that arrive after page/pageSize/fetchData have changed,
+    // Ignore responses that arrive after page/pageSize/sort/fetchData have changed,
     // so a slow earlier request can't overwrite newer data.
     let isStale = false;
     setLoading(true);
     setFailure(null);
 
     Promise.resolve()
-      .then(() => fetchData(page, pageSize))
+      .then(() => fetchData(page, pageSize, sort))
       .then((result) => {
         if (isStale) return;
         setServerRows(result?.rows ?? []);
@@ -81,10 +95,13 @@ export function DynamicTable<T extends { id?: string | number }>({
     return () => {
       isStale = true;
     };
-  }, [fetchData, page, pageSize, retryCount]);
+  }, [fetchData, page, pageSize, sort, retryCount]);
 
-  const displayData = data
-    ? data.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  // Client-side: sort all rows first, then take the current page.
+  const sortedData = useMemo(() => (data ? sortRows(data, columns, sort) : undefined), [data, columns, sort]);
+
+  const displayData = sortedData
+    ? sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
     : serverRows;
 
   const handlePageChange = (newPage: number) => {
@@ -100,6 +117,17 @@ export function DynamicTable<T extends { id?: string | number }>({
 
   const retry = () => setRetryCount((count) => count + 1);
 
+  const handleSort = (key: string) => {
+    const next = nextSort(sort, key);
+    setSort(next);
+    // A new order makes the current page meaningless: start from the first one.
+    if (page !== 1) {
+      setPage(1);
+      onPageChange?.(1);
+    }
+    onSortChange?.(next);
+  };
+
   const isLoading = externalLoading !== undefined ? externalLoading : loading;
 
   return (
@@ -107,11 +135,31 @@ export function DynamicTable<T extends { id?: string | number }>({
       <table className={`dt-table ${tableClassName ?? ""}`}>
         <thead className="dt-thead">
           <tr>
-            {columns.map((col) => (
-              <th key={col.key} className="dt-th">
-                {col.header}
-              </th>
-            ))}
+            {columns.map((col) => {
+              const direction = sort?.key === col.key ? sort.direction : null;
+              return (
+                <th
+                  key={col.key}
+                  className="dt-th"
+                  aria-sort={
+                    col.sortable ? (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none") : undefined
+                  }
+                >
+                  {col.sortable ? (
+                    <button
+                      type="button"
+                      className={`dt-sort-button${direction ? " dt-sort-active" : ""}`}
+                      onClick={() => handleSort(col.key)}
+                    >
+                      {col.header}
+                      <SortIcon direction={direction} />
+                    </button>
+                  ) : (
+                    col.header
+                  )}
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody className="dt-tbody">

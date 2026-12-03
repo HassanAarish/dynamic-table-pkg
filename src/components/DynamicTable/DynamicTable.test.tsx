@@ -153,7 +153,7 @@ describe("DynamicTable", () => {
     }));
     render(<DynamicTable columns={columns} fetchData={fetchData} pageSize={10} />);
     await waitFor(() => expect(screen.getByText("Server p1 s10")).toBeTruthy());
-    expect(fetchData).toHaveBeenCalledWith(1, 10);
+    expect(fetchData).toHaveBeenCalledWith(1, 10, null);
   });
 });
 
@@ -177,7 +177,7 @@ describe("server-side error recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await screen.findByText("Row 1");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(fetchData.mock.calls).toEqual([[1, 5], [1, 5]]);
+    expect(fetchData.mock.calls).toEqual([[1, 5, null], [1, 5, null]]);
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
@@ -194,7 +194,7 @@ describe("server-side error recovery", () => {
     expect(screen.getByLabelText("Page 2").getAttribute("aria-current")).toBe("page");
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await screen.findByText("page two");
-    expect(fetchData.mock.calls).toEqual([[1, 5], [2, 5], [2, 5]]);
+    expect(fetchData.mock.calls).toEqual([[1, 5, null], [2, 5, null], [2, 5, null]]);
   });
 
   test("passes even a null rejection to custom error content and its retry handler", async () => {

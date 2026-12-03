@@ -93,6 +93,43 @@
     @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
   }
 
+  /* Sortable column header: looks like the header text, plus a direction arrow */
+  .dt-sort-button {
+    @apply inline-flex items-center gap-1.5 rounded cursor-pointer transition-colors duration-150;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+  }
+
+  .dt-sort-button:hover,
+  .dt-sort-active {
+    @apply text-gray-900;
+  }
+
+  .dt-sort-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .dt-sort-icon {
+    width: 0.5rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+    fill: currentColor;
+    opacity: 0.45;
+  }
+
+  .dt-sort-active .dt-sort-icon {
+    opacity: 1;
+    color: var(--color-primary);
+  }
+
   /* Table body */
   .dt-tbody {
     @apply bg-white divide-y divide-table-border;

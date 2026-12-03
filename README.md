@@ -21,7 +21,8 @@ A lightweight React table component with built-in pagination, loading and empty 
 - [Usage](#usage)
   - [Client-side pagination](#1-client-side-pagination)
   - [Server-side pagination](#2-server-side-pagination)
-  - [Using Pagination on its own](#3-using-pagination-on-its-own)
+  - [Sorting](#3-sorting)
+  - [Using Pagination on its own](#4-using-pagination-on-its-own)
 - [API reference](#api-reference)
 - [Styling and customization](#styling-and-customization)
 - [Compatibility](#compatibility)
@@ -51,6 +52,7 @@ npm run dev
 
 - **Client-side and server-side data:** pass all your data at once, or a fetch function that loads one page at a time.
 - **Built-in pagination:** page buttons with ellipsis (`…`) for long ranges, and a rows-per-page selector.
+- **Column sorting:** click a header to sort ascending, descending or back to the original order. Works client-side and server-side, and is accessible (`aria-sort`, keyboard).
 - **Ready-made styles:** responsive default styles that don't change the rest of your app.
 - **Custom cell renderers:** render any React content inside a cell.
 - **TypeScript:** full type definitions are included.
@@ -151,7 +153,7 @@ export default function App() {
 
 ### 2. Server-side pagination
 
-For large datasets, pass a `fetchData` function. The table calls it with the current page (starting from 1) and page size, and shows a loading spinner while it waits.
+For large datasets, pass a `fetchData` function. The table calls it with the current page (starting from 1), the page size and the current [sort](#3-sorting), and shows a loading spinner while it waits.
 
 `fetchData` must return `{ rows, totalCount }`, where `totalCount` is the total number of rows on the server, not just on this page.
 
@@ -214,7 +216,45 @@ export default function ProductsTable() {
 }
 ```
 
-### 3. Using Pagination on its own
+### 3. Sorting
+
+Add `sortable: true` to the columns people can sort by. Clicking a header sorts **ascending**, then **descending**, then back to the original order. Changing the sort goes back to page 1.
+
+```tsx
+const columns: Column<User>[] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "joined", header: "Joined", sortable: true, render: (row) => row.joined.toLocaleDateString() },
+  // Custom order: by plan rank instead of alphabetically
+  { key: "plan", header: "Plan", sortable: true, sortFn: (a, b) => PLAN_RANK[a.plan] - PLAN_RANK[b.plan] },
+  { key: "email", header: "Email" }, // not sortable
+];
+
+<DynamicTable
+  columns={columns}
+  data={users}
+  defaultSort={{ key: "name", direction: "asc" }}
+  onSortChange={(sort) => console.log(sort)} // { key, direction } or null when unsorted
+/>;
+```
+
+**Client-side (`data`):** all rows are sorted before they're split into pages. By default, values are compared by type: numbers numerically, text in natural order ("Item 2" before "Item 10", ignoring case), dates by time and booleans `false` first. Empty values (`null`, `undefined`, `""`) always come last. For anything else, pass a `sortFn`: an ascending comparison that the table reverses for descending.
+
+**Server-side (`fetchData`):** the table doesn't reorder rows itself. It passes the sort to `fetchData` as a third argument, so your server can sort the whole dataset:
+
+```ts
+const fetchProducts = async (page: number, pageSize: number, sort: SortState | null) => {
+  const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+  if (sort) params.set("sort", `${sort.direction === "desc" ? "-" : ""}${sort.key}`);
+  const data = await (await fetch(`/api/products?${params}`)).json();
+  return { rows: data.items, totalCount: data.total };
+};
+```
+
+Existing two-argument `fetchData` functions keep working. They simply ignore the sort.
+
+**Accessibility:** sortable headers are real `<button>`s, so they work with the keyboard, and the header cell gets `aria-sort="ascending" | "descending" | "none"` for screen readers.
+
+### 4. Using Pagination on its own
 
 The `Pagination` component is exported too, so you can use it with your own lists or grids:
 
@@ -251,7 +291,7 @@ export function MyList({ items }: { items: string[] }) {
 | :-------------------- | :--------------------------------------------------------- | :---------------- | :-------------------------------------------------------------------- |
 | `columns`             | `Column<T>[]`                                              | **Required**      | The table's columns                                                   |
 | `data`                | `T[]`                                                      | -                 | All rows, for client-side pagination                                  |
-| `fetchData`           | `(page, pageSize) => Promise<{ rows: T[]; totalCount: number }>` | -           | Loads one page of rows, for server-side pagination                    |
+| `fetchData`           | `(page, pageSize, sort) => Promise<{ rows: T[]; totalCount: number }>` | -     | Loads one page of rows, for server-side pagination. `sort` is `SortState` or `null` |
 | `initialPage`         | `number`                                                   | `1`               | The page shown first                                                  |
 | `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page                                   |
 | `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector                                 |
@@ -263,6 +303,8 @@ export function MyList({ items }: { items: string[] }) {
 | `onPageSizeChange`    | `(size: number) => void`                                   | -                 | Called when the rows-per-page value changes                           |
 | `onError`             | `(error: unknown) => void`                                 | -                 | Called when the current server-side request fails                     |
 | `renderError`         | `(error: unknown, retry: () => void) => React.ReactNode`   | -                 | Custom error content; `retry` repeats the failed page and page size   |
+| `defaultSort`         | `SortState`                                                | -                 | The sort to start with, e.g. `{ key: "name", direction: "asc" }`      |
+| `onSortChange`        | `(sort: SortState \| null) => void`                        | -                 | Called when the sort changes; `null` means unsorted                   |
 
 Pass either `data` or `fetchData`, not both. If a row has an `id` field, it's used as the React key for that row.
 
@@ -290,7 +332,10 @@ the console automatically; use `onError` to report them if needed.
 | `key`      | `string`                                     | **Required** | Unique column key. By default, the cell shows `row[key]`           |
 | `header`   | `string`                                     | **Required** | Text shown in the column header                                     |
 | `render`   | `(row: T, index: number) => React.ReactNode` | -            | Custom cell content. `index` is the row's position on the current page |
-| `sortable` | `boolean`                                    | -            | Reserved for future sorting support. It currently has no effect     |
+| `sortable` | `boolean`                                    | -            | Lets users sort by this column by clicking its header               |
+| `sortFn`   | `(a: T, b: T) => number`                     | -            | Custom ascending comparison for client-side sorting (reversed for descending) |
+
+`SortState` is `{ key: string; direction: "asc" | "desc" }`. Both `SortState` and `SortDirection` are exported as types.
 
 ### `<Pagination>` props (`PaginationProps`)
 
@@ -324,6 +369,9 @@ There are two ways to change how the table looks.
 | `.dt-empty`                | "No data available" state        |
 | `.dt-error`                | Server-side error cell           |
 | `.dt-retry`                | Default error retry button       |
+| `.dt-sort-button`          | Clickable header of a sortable column |
+| `.dt-sort-active`          | Added to the header button of the sorted column |
+| `.dt-sort-icon`            | Sort direction arrow             |
 | `.dt-pagination-container` | Pagination bar (`<nav>`)         |
 
 ```css

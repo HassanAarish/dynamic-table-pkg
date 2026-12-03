@@ -7,6 +7,19 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- **Column sorting** ([#6](https://github.com/HassanAarish/dynamic-table-pkg/issues/6)). Mark columns with `sortable: true`, and clicking a header cycles ascending → descending → unsorted. Changing the sort goes back to page 1.
+  - **Client-side:** all rows are sorted before pagination. Numbers sort numerically, text in natural order ("Item 2" before "Item 10", ignoring case), dates by time and booleans `false` first, with empty values always last. `sortFn` sets a custom order.
+  - **Server-side:** `fetchData` receives the sort as a third argument, `(page, pageSize, sort)`. Existing two-argument functions keep working.
+  - New props: `defaultSort` and `onSortChange`. New exported types: `SortState` and `SortDirection`.
+  - Accessible: sortable headers are buttons (keyboard-friendly) and header cells get `aria-sort`.
+  - New styling classes: `.dt-sort-button`, `.dt-sort-active` and `.dt-sort-icon`.
+
+### Changed
+
+- `fetchData` is now always called with three arguments. The third is the current sort, or `null` when unsorted.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
