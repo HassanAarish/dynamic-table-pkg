@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
 - **Column sorting** ([#6](https://github.com/HassanAarish/dynamic-table-pkg/issues/6)). Mark columns with `sortable: true`, and clicking a header cycles ascending → descending → unsorted. Changing the sort goes back to page 1.
@@ -105,7 +107,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.2...v0.1.3
