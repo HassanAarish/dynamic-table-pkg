@@ -42,6 +42,14 @@ export interface DynamicTableProps<T = any> {
     pageSize: number,
     sort: SortState | null
   ) => Promise<{ rows: T[]; totalCount: number }>;
+  // Row identity
+  /**
+   * The field that identifies each row, used as the row's React key, e.g. "_id" for
+   * MongoDB documents. Defaults to "id"; rows without it are keyed by their position.
+   */
+  rowKey?: keyof T & string;
+  /** Returns each row's React key. Takes priority over `rowKey`. */
+  getRowKey?: (row: T, index: number) => React.Key;
   // Sorting
   /** The sort to start with, e.g. { key: "name", direction: "asc" }. */
   defaultSort?: SortState;

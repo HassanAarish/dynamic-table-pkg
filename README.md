@@ -305,8 +305,26 @@ export function MyList({ items }: { items: string[] }) {
 | `renderError`         | `(error: unknown, retry: () => void) => React.ReactNode`   | -                 | Custom error content; `retry` repeats the failed page and page size   |
 | `defaultSort`         | `SortState`                                                | -                 | The sort to start with, e.g. `{ key: "name", direction: "asc" }`      |
 | `onSortChange`        | `(sort: SortState \| null) => void`                        | -                 | Called when the sort changes; `null` means unsorted                   |
+| `rowKey`              | `keyof T & string`                                         | `"id"`            | The field that identifies each row, e.g. `"_id"`. Used as the row's React key |
+| `getRowKey`           | `(row: T, index: number) => React.Key`                     | -                 | Returns each row's React key. Takes priority over `rowKey`            |
 
-Pass either `data` or `fetchData`, not both. If a row has an `id` field, it's used as the React key for that row.
+Pass either `data` or `fetchData`, not both.
+
+### Row keys
+
+Each row needs a stable React key, so that a row keeps its state (a typed input, an open
+menu) when sorting, paging or refetching moves it. By default the key is the row's `id`
+field. If your rows are identified by another field, such as MongoDB's `_id`, name it
+with `rowKey`, or compute the key with `getRowKey`:
+
+```tsx
+<DynamicTable columns={columns} data={users} rowKey="_id" />
+<DynamicTable columns={columns} data={users} getRowKey={(user) => user.email} />
+```
+
+Key values that aren't strings or numbers, such as a MongoDB `ObjectId`, are converted to
+their text. Rows without a key fall back to their position on the page, which doesn't keep
+state when rows move.
 
 When `fetchData` throws or rejects, the table clears the previous rows and displays
 an accessible "Failed to load data." message with a **Retry** button. Retry loads
