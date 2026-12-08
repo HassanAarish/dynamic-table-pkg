@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import type { DynamicTableProps, SortState } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
 import { nextSort, sortRows } from "../../utils/sort";
+import { getKeyForRow } from "../../utils/rowKey";
 
 /** Arrow showing a column's sort direction (both arrows, dimmed, when not sorted by it). */
 function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
@@ -13,7 +14,7 @@ function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
   );
 }
 
-export function DynamicTable<T extends { id?: string | number }>({
+export function DynamicTable<T>({
   columns,
   data,
   fetchData,
@@ -30,6 +31,8 @@ export function DynamicTable<T extends { id?: string | number }>({
   renderError,
   defaultSort,
   onSortChange,
+  rowKey,
+  getRowKey,
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -214,7 +217,7 @@ export function DynamicTable<T extends { id?: string | number }>({
             </tr>
           ) : (
             displayData.map((row, rowIndex) => (
-              <tr key={row.id ?? rowIndex} className="dt-tr">
+              <tr key={getKeyForRow(row, rowIndex, rowKey, getRowKey)} className="dt-tr">
                 {columns.map((col) => (
                   <td key={col.key} className="dt-td">
                     {col.render
