@@ -37,6 +37,8 @@ export function DynamicTable<T>({
   onRowClick,
   rowClassName,
   getRowProps,
+  emptyMessage,
+  renderEmpty,
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -247,7 +249,7 @@ export function DynamicTable<T>({
           ) : displayData.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="dt-empty">
-                No data available
+                {renderEmpty ? renderEmpty() : (emptyMessage ?? "No data available")}
               </td>
             </tr>
           ) : (

@@ -303,6 +303,8 @@ export function MyList({ items }: { items: string[] }) {
 | `onPageSizeChange`    | `(size: number) => void`                                   | -                 | Called when the rows-per-page value changes                           |
 | `onError`             | `(error: unknown) => void`                                 | -                 | Called when the current server-side request fails                     |
 | `renderError`         | `(error: unknown, retry: () => void) => React.ReactNode`   | -                 | Custom error content; `retry` repeats the failed page and page size   |
+| `emptyMessage`        | `React.ReactNode`                                          | `"No data available"` | Shown when there are no rows                                      |
+| `renderEmpty`         | `() => React.ReactNode`                                    | -                 | Custom content for the empty row, e.g. with a "Clear filters" button. Takes priority over `emptyMessage` |
 | `defaultSort`         | `SortState`                                                | -                 | The sort to start with, e.g. `{ key: "name", direction: "asc" }`      |
 | `onSortChange`        | `(sort: SortState \| null) => void`                        | -                 | Called when the sort changes; `null` means unsorted                   |
 | `rowKey`              | `keyof T & string`                                         | `"id"`            | The field that identifies each row, e.g. `"_id"`. Used as the row's React key |
@@ -328,6 +330,28 @@ with `rowKey`, or compute the key with `getRowKey`:
 Key values that aren't strings or numbers, such as a MongoDB `ObjectId`, are converted to
 their text. Rows without a key fall back to their position on the page, which doesn't keep
 state when rows move.
+
+### Empty state
+
+When there are no rows, the table shows "No data available" in a full-width row. Change the
+text with `emptyMessage`, or render anything with `renderEmpty`:
+
+```tsx
+<DynamicTable columns={columns} data={users} emptyMessage="No users match these filters." />
+
+<DynamicTable
+  columns={columns}
+  data={users}
+  renderEmpty={() => (
+    <>
+      No users match these filters.{" "}
+      <button type="button" onClick={clearFilters}>Clear filters</button>
+    </>
+  )}
+/>
+```
+
+While loading, or after a server-side error, the loading and error rows are shown instead.
 
 ### Clickable rows
 
@@ -407,7 +431,7 @@ There are two ways to change how the table looks.
 | `.dt-tr`, `.dt-td`         | Body rows and cells              |
 | `.dt-tr-clickable`         | Body rows when `onRowClick` is set |
 | `.dt-loading`, `.dt-spinner` | Loading state                  |
-| `.dt-empty`                | "No data available" state        |
+| `.dt-empty`                | Empty state cell                 |
 | `.dt-error`                | Server-side error cell           |
 | `.dt-retry`                | Default error retry button       |
 | `.dt-sort-button`          | Clickable header of a sortable column |

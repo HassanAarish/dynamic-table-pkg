@@ -81,6 +81,11 @@ export interface DynamicTableProps<T = any> {
   // Server-side error handling
   onError?: (error: unknown) => void;
   renderError?: (error: unknown, retry: () => void) => React.ReactNode;
+  // Empty state
+  /** Text shown when there are no rows, instead of "No data available". */
+  emptyMessage?: React.ReactNode;
+  /** Custom content for the empty row, e.g. with a "Clear filters" button. Takes priority over `emptyMessage`. */
+  renderEmpty?: () => React.ReactNode;
   // Callbacks
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
