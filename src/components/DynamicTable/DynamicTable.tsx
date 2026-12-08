@@ -20,7 +20,9 @@ export function DynamicTable<T>({
   data,
   fetchData,
   initialPage = 1,
-  pageSize: defaultPageSize = 10,
+  page: controlledPage,
+  totalCount: manualTotalCount,
+  pageSize: pageSizeProp = 10,
   pageSizeOptions = [5, 10, 20, 50],
   loading: externalLoading,
   className,
@@ -31,6 +33,7 @@ export function DynamicTable<T>({
   onError,
   renderError,
   defaultSort,
+  sort: controlledSort,
   onSortChange,
   rowKey,
   getRowKey,
@@ -40,8 +43,15 @@ export function DynamicTable<T>({
   emptyMessage,
   renderEmpty,
 }: DynamicTableProps<T>) {
-  const [page, setPage] = useState(initialPage);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
+  // `page` and `sort` props make the table controlled: it shows them as given and only
+  // reports changes. Otherwise it keeps its own state, starting from the initial props.
+  const isPageControlled = controlledPage !== undefined;
+  const isSortControlled = controlledSort !== undefined;
+  // `data` plus `totalCount`: the app already paged (and sorted) the rows; show them as given.
+  const isManual = data !== undefined && manualTotalCount !== undefined && !fetchData;
+
+  const [pageState, setPageState] = useState(initialPage);
+  const [pageSizeState, setPageSizeState] = useState(pageSizeProp);
   // Rows and total count loaded by `fetchData` (server-side mode only)
   const [serverRows, setServerRows] = useState<T[]>([]);
   const [serverTotalCount, setServerTotalCount] = useState(0);
@@ -49,26 +59,38 @@ export function DynamicTable<T>({
   // Keep failure presence separate from its value: promises can reject with null.
   const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [sort, setSort] = useState<SortState | null>(defaultSort ?? null);
+  const [sortState, setSortState] = useState<SortState | null>(defaultSort ?? null);
   const onErrorRef = useRef(onError);
 
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
 
-  const totalCount = data ? data.length : serverTotalCount;
+  const page = isPageControlled ? controlledPage : pageState;
+  const pageSize = isPageControlled ? pageSizeProp : pageSizeState;
+  // Compare by value, so a parent passing a new but equal sort object doesn't refetch.
+  const rawSort = isSortControlled ? controlledSort : sortState;
+  const sortKey = rawSort?.key;
+  const sortDirection = rawSort?.direction;
+  const sort = useMemo<SortState | null>(
+    () => (sortKey !== undefined && sortDirection ? { key: sortKey, direction: sortDirection } : null),
+    [sortKey, sortDirection]
+  );
+
+  const totalCount = isManual ? manualTotalCount : data ? data.length : serverTotalCount;
   const totalPages = Math.ceil(totalCount / pageSize);
 
   // If the data shrinks (e.g. after filtering) and the current page no longer
-  // exists, show the last page that does instead of an empty table.
-  const currentPage = totalPages > 0 ? Math.min(page, totalPages) : page;
+  // exists, show the last page that does instead of an empty table. A controlled
+  // page is the parent's to change.
+  const currentPage = !isPageControlled && totalPages > 0 ? Math.min(page, totalPages) : page;
 
   useEffect(() => {
-    if (currentPage !== page) {
-      setPage(currentPage);
+    if (!isPageControlled && currentPage !== page) {
+      setPageState(currentPage);
       onPageChange?.(currentPage);
     }
-  }, [currentPage, page]);
+  }, [isPageControlled, currentPage, page]);
 
   // Server-side fetching
   useEffect(() => {
@@ -107,20 +129,27 @@ export function DynamicTable<T>({
   }, [fetchData, page, pageSize, sort, retryCount]);
 
   // Client-side: sort all rows first, then take the current page.
-  const sortedData = useMemo(() => (data ? sortRows(data, columns, sort) : undefined), [data, columns, sort]);
+  const sortedData = useMemo(
+    () => (data && !isManual ? sortRows(data, columns, sort) : undefined),
+    [data, isManual, columns, sort]
+  );
 
-  const displayData = sortedData
-    ? sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-    : serverRows;
+  const displayData = isManual
+    ? data
+    : sortedData
+      ? sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+      : serverRows;
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
+    if (!isPageControlled) setPageState(newPage);
     onPageChange?.(newPage);
   };
 
   const handlePageSizeChange = (newSize: number) => {
-    setPageSize(newSize);
-    setPage(1); // reset to first page
+    if (!isPageControlled) {
+      setPageSizeState(newSize);
+      setPageState(1); // reset to first page
+    }
     onPageSizeChange?.(newSize);
   };
 
@@ -128,10 +157,11 @@ export function DynamicTable<T>({
 
   const handleSort = (key: string) => {
     const next = nextSort(sort, key);
-    setSort(next);
+    if (!isSortControlled) setSortState(next);
     // A new order makes the current page meaningless: start from the first one.
-    if (page !== 1) {
-      setPage(1);
+    // A controlled page is left to the parent, so it can change both in one update.
+    if (!isPageControlled && page !== 1) {
+      setPageState(1);
       onPageChange?.(1);
     }
     onSortChange?.(next);

@@ -67,11 +67,28 @@ export interface DynamicTableProps<T = any> {
   // Sorting
   /** The sort to start with, e.g. { key: "name", direction: "asc" }. */
   defaultSort?: SortState;
+  /**
+   * Controlled sort (`null` for unsorted): the table shows it, and header clicks only call
+   * `onSortChange`.
+   */
+  sort?: SortState | null;
   /** Called when the user changes the sort; `null` means unsorted. */
   onSortChange?: (sort: SortState | null) => void;
   // Pagination options
+  /** The page shown first. Ignored when `page` is given. */
   initialPage?: number;
+  /**
+   * Controlled page: the table shows this page, and page or page size changes only call
+   * `onPageChange` / `onPageSizeChange`. With it, `pageSize` is controlled too.
+   */
+  page?: number;
+  /** Rows per page: the initial value, or the current one when `page` is given. */
   pageSize?: number;
+  /**
+   * With `data`: the total number of rows across all pages. `data` is then just the
+   * current page's rows, already sorted, and is shown as given.
+   */
+  totalCount?: number;
   pageSizeOptions?: number[];
   // Visual
   loading?: boolean; // external loading state for server‑side
