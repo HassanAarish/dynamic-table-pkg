@@ -10,6 +10,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 - `rowKey` and `getRowKey` props choose each row's React key, for rows identified by something other than `id`, such as MongoDB's `_id` ([#12](https://github.com/HassanAarish/dynamic-table-pkg/issues/12)). Rows then keep their state, such as a typed input or an open menu, when sorting, paging or refetching moves them. Key values such as a MongoDB `ObjectId` are converted to text. Without either prop, the key is still `row.id`, then the row's position.
+- Clickable rows with `onRowClick(row, index, event)` ([#13](https://github.com/HassanAarish/dynamic-table-pkg/issues/13)). Rows can be reached with Tab and opened with Enter or Space. Clicks on links, buttons, inputs and other controls inside a row, and selecting text, don't trigger it. Clickable rows get the new `.dt-tr-clickable` class, with a pointer cursor and a focus outline.
+- `rowClassName` (a string, or a function of the row) and `getRowProps` (any other row attributes, such as `data-*` or `aria-selected`) ([#13](https://github.com/HassanAarish/dynamic-table-pkg/issues/13)).
 
 ### Changed
 

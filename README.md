@@ -307,6 +307,9 @@ export function MyList({ items }: { items: string[] }) {
 | `onSortChange`        | `(sort: SortState \| null) => void`                        | -                 | Called when the sort changes; `null` means unsorted                   |
 | `rowKey`              | `keyof T & string`                                         | `"id"`            | The field that identifies each row, e.g. `"_id"`. Used as the row's React key |
 | `getRowKey`           | `(row: T, index: number) => React.Key`                     | -                 | Returns each row's React key. Takes priority over `rowKey`            |
+| `onRowClick`          | `(row: T, index: number, event) => void`                   | -                 | Makes rows clickable, with the mouse or with Enter/Space. See [Clickable rows](#clickable-rows) |
+| `rowClassName`        | `string \| ((row: T, index: number) => string \| undefined)` | -              | Extra classes for each row, e.g. to highlight the selected one        |
+| `getRowProps`         | `(row: T, index: number) => React.HTMLAttributes<HTMLTableRowElement>` | -     | Any other attributes for each row, such as `data-*` or `aria-selected` |
 
 Pass either `data` or `fetchData`, not both.
 
@@ -325,6 +328,25 @@ with `rowKey`, or compute the key with `getRowKey`:
 Key values that aren't strings or numbers, such as a MongoDB `ObjectId`, are converted to
 their text. Rows without a key fall back to their position on the page, which doesn't keep
 state when rows move.
+
+### Clickable rows
+
+Pass `onRowClick` to make each whole row clickable, for example to open a record:
+
+```tsx
+<DynamicTable
+  columns={columns}
+  data={orders}
+  onRowClick={(order) => navigate(`/orders/${order.id}`)}
+  rowClassName={(order) => (order.id === selectedId ? "bg-blue-50" : undefined)}
+/>
+```
+
+- Rows can be reached with Tab, and Enter or Space opens them, like a click.
+- Clicking a link, button, input or other control inside a row only does what that control does, without also clicking the row. Selecting text in a row to copy it doesn't click it either.
+- Clickable rows get the `.dt-tr-clickable` class: a pointer cursor and a focus outline.
+
+`rowClassName` and `getRowProps` work with or without `onRowClick`. A `className`, `onClick` or `onKeyDown` from `getRowProps` is combined with the table's own; call `event.preventDefault()` in its `onClick` to stop that row's `onRowClick`.
 
 When `fetchData` throws or rejects, the table clears the previous rows and displays
 an accessible "Failed to load data." message with a **Retry** button. Retry loads
@@ -383,6 +405,7 @@ There are two ways to change how the table looks.
 | `.dt-thead`, `.dt-th`      | Header row and header cells      |
 | `.dt-tbody`                | `<tbody>`                        |
 | `.dt-tr`, `.dt-td`         | Body rows and cells              |
+| `.dt-tr-clickable`         | Body rows when `onRowClick` is set |
 | `.dt-loading`, `.dt-spinner` | Loading state                  |
 | `.dt-empty`                | "No data available" state        |
 | `.dt-error`                | Server-side error cell           |

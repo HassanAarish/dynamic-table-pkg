@@ -147,6 +147,15 @@
     @apply bg-table-row-hover;
   }
 
+  .dt-tr-clickable {
+    @apply cursor-pointer;
+  }
+
+  .dt-tr-clickable:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
   /* States */
   .dt-loading,
   .dt-empty,

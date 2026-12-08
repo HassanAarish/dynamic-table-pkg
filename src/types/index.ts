@@ -50,6 +50,20 @@ export interface DynamicTableProps<T = any> {
   rowKey?: keyof T & string;
   /** Returns each row's React key. Takes priority over `rowKey`. */
   getRowKey?: (row: T, index: number) => React.Key;
+  // Rows
+  /**
+   * Makes rows clickable: called when a row is clicked, or focused and Enter or Space is
+   * pressed. Clicks on links, buttons and inputs inside the row don't call it.
+   */
+  onRowClick?: (
+    row: T,
+    index: number,
+    event: React.MouseEvent<HTMLTableRowElement> | React.KeyboardEvent<HTMLTableRowElement>
+  ) => void;
+  /** Extra classes for each row, or a function returning them, e.g. to highlight a selected row. */
+  rowClassName?: string | ((row: T, index: number) => string | undefined);
+  /** Any other attributes for each row, such as data attributes or aria-selected. */
+  getRowProps?: (row: T, index: number) => React.HTMLAttributes<HTMLTableRowElement>;
   // Sorting
   /** The sort to start with, e.g. { key: "name", direction: "asc" }. */
   defaultSort?: SortState;

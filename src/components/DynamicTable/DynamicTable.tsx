@@ -3,6 +3,7 @@ import type { DynamicTableProps, SortState } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
 import { nextSort, sortRows } from "../../utils/sort";
 import { getKeyForRow } from "../../utils/rowKey";
+import { hasTextSelection, isInsideInteractive } from "../../utils/rowClick";
 
 /** Arrow showing a column's sort direction (both arrows, dimmed, when not sorted by it). */
 function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
@@ -33,6 +34,9 @@ export function DynamicTable<T>({
   onSortChange,
   rowKey,
   getRowKey,
+  onRowClick,
+  rowClassName,
+  getRowProps,
 }: DynamicTableProps<T>) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(defaultPageSize);
@@ -133,6 +137,37 @@ export function DynamicTable<T>({
 
   const isLoading = externalLoading !== undefined ? externalLoading : loading;
 
+  /** Props for one body row: the caller's own, plus clickability when onRowClick is set. */
+  const rowProps = (row: T, rowIndex: number): React.HTMLAttributes<HTMLTableRowElement> => {
+    const custom = getRowProps?.(row, rowIndex) ?? {};
+    const extraClass = typeof rowClassName === "function" ? rowClassName(row, rowIndex) : rowClassName;
+    const className = ["dt-tr", onRowClick && "dt-tr-clickable", extraClass, custom.className]
+      .filter(Boolean)
+      .join(" ");
+    if (!onRowClick) return { ...custom, className };
+
+    return {
+      tabIndex: 0,
+      ...custom,
+      className,
+      onClick: (event) => {
+        custom.onClick?.(event);
+        if (event.defaultPrevented) return;
+        if (isInsideInteractive(event.target, event.currentTarget) || hasTextSelection()) return;
+        onRowClick(row, rowIndex, event);
+      },
+      onKeyDown: (event) => {
+        custom.onKeyDown?.(event);
+        // Only keys pressed on the row itself: Enter in an input inside it is the input's.
+        if (event.defaultPrevented || event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault(); // Space would otherwise scroll the page
+          onRowClick(row, rowIndex, event);
+        }
+      },
+    };
+  };
+
   return (
     <div className={`dt-wrapper ${className ?? ""}`}>
       <table className={`dt-table ${tableClassName ?? ""}`}>
@@ -217,7 +252,7 @@ export function DynamicTable<T>({
             </tr>
           ) : (
             displayData.map((row, rowIndex) => (
-              <tr key={getKeyForRow(row, rowIndex, rowKey, getRowKey)} className="dt-tr">
+              <tr key={getKeyForRow(row, rowIndex, rowKey, getRowKey)} {...rowProps(row, rowIndex)}>
                 {columns.map((col) => (
                   <td key={col.key} className="dt-td">
                     {col.render
