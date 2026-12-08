@@ -22,7 +22,8 @@ A lightweight React table component with built-in pagination, loading and empty 
   - [Client-side pagination](#1-client-side-pagination)
   - [Server-side pagination](#2-server-side-pagination)
   - [Sorting](#3-sorting)
-  - [Using Pagination on its own](#4-using-pagination-on-its-own)
+  - [Data that's already paged (URL-driven pages)](#4-data-thats-already-paged-url-driven-pages)
+  - [Using Pagination on its own](#5-using-pagination-on-its-own)
 - [API reference](#api-reference)
 - [Styling and customization](#styling-and-customization)
 - [Compatibility](#compatibility)
@@ -254,7 +255,37 @@ Existing two-argument `fetchData` functions keep working. They simply ignore the
 
 **Accessibility:** sortable headers are real `<button>`s, so they work with the keyboard, and the header cell gets `aria-sort="ascending" | "descending" | "none"` for screen readers.
 
-### 4. Using Pagination on its own
+### 4. Data that's already paged (URL-driven pages)
+
+Sometimes your app already has just the current page's rows, for example a Next.js page that
+reads `?page=3` from the URL and loads 25 rows from the database. Pass those rows as `data`,
+with the total number of rows as `totalCount`, and the table shows them as given:
+
+```tsx
+<DynamicTable
+  columns={columns}
+  data={rows}        // only page 3's rows, already sorted
+  totalCount={312}   // across all pages: 13 pages of 25
+  page={3}
+  pageSize={25}
+  sort={{ key: "name", direction: "asc" }}
+  onPageChange={(page) => goTo({ page })}
+  onPageSizeChange={(size) => goTo({ size, page: 1 })}
+  onSortChange={(sort) => goTo({ sort, page: 1 })}
+/>
+```
+
+These props can also be used on their own:
+
+- **`totalCount`** (with `data`): `data` is the current page only, so it isn't split into pages or sorted by the table. The page count comes from `totalCount`.
+- **`page`**: the table shows this page, and makes `pageSize` controlled too. Clicking a page or changing the page size only calls `onPageChange` or `onPageSizeChange`. Nothing changes until you pass the new value.
+- **`sort`**: the table shows this sort (`null` for unsorted). Clicking a header only calls `onSortChange`.
+
+With a controlled `page`, the table doesn't go back to page 1 by itself when the sort or page size changes. Reset it in the same update, as above, so both changes land in one URL.
+
+See [Next.js App Router](#nextjs-app-router) for a complete example with search params.
+
+### 5. Using Pagination on its own
 
 The `Pagination` component is exported too, so you can use it with your own lists or grids:
 
@@ -292,8 +323,10 @@ export function MyList({ items }: { items: string[] }) {
 | `columns`             | `Column<T>[]`                                              | **Required**      | The table's columns                                                   |
 | `data`                | `T[]`                                                      | -                 | All rows, for client-side pagination                                  |
 | `fetchData`           | `(page, pageSize, sort) => Promise<{ rows: T[]; totalCount: number }>` | -     | Loads one page of rows, for server-side pagination. `sort` is `SortState` or `null` |
-| `initialPage`         | `number`                                                   | `1`               | The page shown first                                                  |
-| `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page                                   |
+| `initialPage`         | `number`                                                   | `1`               | The page shown first. Ignored when `page` is given                    |
+| `page`                | `number`                                                   | -                 | Controlled page: changes only call `onPageChange`. Makes `pageSize` controlled too. See [already-paged data](#4-data-thats-already-paged-url-driven-pages) |
+| `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page, or the current one when `page` is given |
+| `totalCount`          | `number`                                                   | -                 | With `data`: the total rows across all pages. `data` is then only the current page, shown as given |
 | `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector                                 |
 | `loading`             | `boolean`                                                  | -                 | When set, controls the loading state instead of the built-in one      |
 | `className`           | `string`                                                   | -                 | Extra classes for the outer wrapper                                   |
@@ -306,6 +339,7 @@ export function MyList({ items }: { items: string[] }) {
 | `emptyMessage`        | `React.ReactNode`                                          | `"No data available"` | Shown when there are no rows                                      |
 | `renderEmpty`         | `() => React.ReactNode`                                    | -                 | Custom content for the empty row, e.g. with a "Clear filters" button. Takes priority over `emptyMessage` |
 | `defaultSort`         | `SortState`                                                | -                 | The sort to start with, e.g. `{ key: "name", direction: "asc" }`      |
+| `sort`                | `SortState \| null`                                        | -                 | Controlled sort (`null` for unsorted): header clicks only call `onSortChange` |
 | `onSortChange`        | `(sort: SortState \| null) => void`                        | -                 | Called when the sort changes; `null` means unsorted                   |
 | `rowKey`              | `keyof T & string`                                         | `"id"`            | The field that identifies each row, e.g. `"_id"`. Used as the row's React key |
 | `getRowKey`           | `(row: T, index: number) => React.Key`                     | -                 | Returns each row's React key. Takes priority over `rowKey`            |
@@ -498,6 +532,77 @@ export function UsersTable({ users }: { users: User[] }) {
   return <DynamicTable columns={columns} data={users} />;
 }
 ```
+
+#### Paging and sorting through the URL
+
+For large tables, let the server component load one page, based on the URL's search params,
+and have the table change the URL. Pages can then be bookmarked and shared, and the back
+button works:
+
+```tsx
+// app/users/page.tsx (a server component)
+import { UsersTable } from "./UsersTable";
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const params = await searchParams;
+  const page = Number(params.page ?? 1);
+  const size = Number(params.size ?? 25);
+  const sort = params.sort ? { key: params.sort, direction: params.dir === "desc" ? "desc" : "asc" } as const : null;
+
+  const { rows, totalCount } = await getUsers({ page, size, sort }); // your database query
+  return <UsersTable rows={rows} totalCount={totalCount} page={page} pageSize={size} sort={sort} />;
+}
+```
+
+```tsx
+// app/users/UsersTable.tsx
+"use client";
+import { useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { DynamicTable, type Column, type SortState } from "dynamic-table-pkg";
+
+const columns: Column<User>[] = [
+  { key: "name", header: "Name", sortable: true },
+  { key: "email", header: "Email" },
+];
+
+type Props = { rows: User[]; totalCount: number; page: number; pageSize: number; sort: SortState | null };
+
+export function UsersTable({ rows, totalCount, page, pageSize, sort }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+
+  // Change some search params in one navigation
+  const goTo = (changes: Record<string, string | number | undefined>) => {
+    const params = new URLSearchParams(searchParams);
+    for (const [name, value] of Object.entries(changes)) {
+      if (value === undefined) params.delete(name);
+      else params.set(name, String(value));
+    }
+    startTransition(() => router.push(`${pathname}?${params}`));
+  };
+
+  return (
+    <DynamicTable
+      columns={columns}
+      data={rows}
+      totalCount={totalCount}
+      page={page}
+      pageSize={pageSize}
+      pageSizeOptions={[10, 25, 50]}
+      sort={sort}
+      loading={isPending}
+      onPageChange={(next) => goTo({ page: next })}
+      onPageSizeChange={(size) => goTo({ size, page: 1 })}
+      onSortChange={(next) => goTo({ sort: next?.key, dir: next?.direction, page: 1 })}
+    />
+  );
+}
+```
+
+`loading={isPending}` shows the loading row while the next page loads on the server.
 
 ## Contributing
 
