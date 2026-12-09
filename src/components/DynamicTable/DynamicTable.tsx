@@ -6,6 +6,9 @@ import { getKeyForRow } from "../../utils/rowKey";
 import { hasTextSelection, isInsideInteractive } from "../../utils/rowClick";
 
 /** Arrow showing a column's sort direction (both arrows, dimmed, when not sorted by it). */
+/** Joins class names, skipping empty ones. */
+const classNames = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+
 function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
   return (
     <svg className="dt-sort-icon" data-direction={direction ?? "none"} viewBox="0 0 10 14" aria-hidden="true">
@@ -211,7 +214,8 @@ export function DynamicTable<T>({
               return (
                 <th
                   key={col.key}
-                  className="dt-th"
+                  className={classNames("dt-th", col.align && `dt-align-${col.align}`, col.className, col.headerClassName)}
+                  style={col.width !== undefined ? { width: col.width } : undefined}
                   aria-sort={
                     col.sortable ? (direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none") : undefined
                   }
@@ -287,7 +291,15 @@ export function DynamicTable<T>({
             displayData.map((row, rowIndex) => (
               <tr key={getKeyForRow(row, rowIndex, rowKey, getRowKey)} {...rowProps(row, rowIndex)}>
                 {columns.map((col) => (
-                  <td key={col.key} className="dt-td">
+                  <td
+                    key={col.key}
+                    className={classNames(
+                      "dt-td",
+                      col.align && `dt-align-${col.align}`,
+                      col.className,
+                      typeof col.cellClassName === "function" ? col.cellClassName(row, rowIndex) : col.cellClassName
+                    )}
+                  >
                     {col.render
                       ? col.render(row, rowIndex)
                       : (row as any)[col.key]}

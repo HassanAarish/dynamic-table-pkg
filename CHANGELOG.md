@@ -19,6 +19,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   - `sort` makes the sort controlled: header clicks only call `onSortChange`.
   - The README has a complete App Router example using search params.
 - `showPageSizeSelector` on `DynamicTable` and `Pagination`: set it to `false` to hide the rows-per-page selector ([#16](https://github.com/HassanAarish/dynamic-table-pkg/issues/16)). An empty `pageSizeOptions` still hides it too, and is now documented.
+- Per-column styling ([#17](https://github.com/HassanAarish/dynamic-table-pkg/issues/17)): `align` (`"left"`, `"center"` or `"right"`, including the sort button), `width`, `className` (header and cells), `headerClassName` and `cellClassName` (a string, or a function of the row). The classes come after the built-in ones, so they can override them. New styling classes: `.dt-align-left`, `.dt-align-center` and `.dt-align-right`.
 
 ### Changed
 

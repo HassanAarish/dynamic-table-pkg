@@ -18,6 +18,16 @@ export interface Column<T = any> {
    * naturally ("Item 2" before "Item 10"), dates by time, and empty values last.
    */
   sortFn?: (a: T, b: T) => number;
+  /** Horizontal alignment of the header and cells, e.g. "right" for numbers. Default: left. */
+  align?: "left" | "center" | "right";
+  /** Width of the column, e.g. 120 (pixels) or "20%". */
+  width?: string | number;
+  /** Extra classes for the header cell and every body cell of this column. */
+  className?: string;
+  /** Extra classes for the header cell only. */
+  headerClassName?: string;
+  /** Extra classes for the body cells only, or a function returning them for each row. */
+  cellClassName?: string | ((row: T, index: number) => string | undefined);
 }
 
 export interface PaginationProps {
