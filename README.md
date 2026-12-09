@@ -329,6 +329,8 @@ export function MyList({ items }: { items: string[] }) {
 | `totalCount`          | `number`                                                   | -                 | With `data`: the total rows across all pages. `data` is then only the current page, shown as given |
 | `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector. An empty array hides the selector |
 | `showPageSizeSelector` | `boolean`                                                 | `true`            | Set to `false` to hide the rows-per-page selector                     |
+| `showSummary`         | `boolean`                                                  | `false`           | Shows "Showing 1–25 of 312" in the pagination bar. See [Pagination summary](#pagination-summary) |
+| `renderSummary`       | `(summary: PaginationSummary) => React.ReactNode`          | -                 | Custom summary content, e.g. in another language. Shows the summary   |
 | `loading`             | `boolean`                                                  | -                 | When set, controls the loading state instead of the built-in one      |
 | `className`           | `string`                                                   | -                 | Extra classes for the outer wrapper                                   |
 | `tableClassName`      | `string`                                                   | -                 | Extra classes for the `<table>` element                               |
@@ -365,6 +367,30 @@ with `rowKey`, or compute the key with `getRowKey`:
 Key values that aren't strings or numbers, such as a MongoDB `ObjectId`, are converted to
 their text. Rows without a key fall back to their position on the page, which doesn't keep
 state when rows move.
+
+### Pagination summary
+
+Pass `showSummary` to show which rows are on the page, such as "Showing 1–25 of 312", in the
+pagination bar. It works with `data`, `fetchData` and already-paged data (`totalCount`):
+
+```tsx
+<DynamicTable columns={columns} data={users} showSummary />
+```
+
+For other wording or languages, use `renderSummary`. It gets `{ from, to, total, page, pageSize }`:
+
+```tsx
+<DynamicTable
+  columns={columns}
+  data={users}
+  renderSummary={({ from, to, total }) => `${from.toLocaleString()}–${to.toLocaleString()} von ${total.toLocaleString()}`}
+/>
+```
+
+- On the last page, `to` stops at the total ("Showing 301–312 of 312"). With no rows, `from` and `to` are `0` ("Showing 0 of 0").
+- With `fetchData`, the summary appears once the first page has loaded, and is hidden while an error is shown.
+- It's announced to screen readers when it changes (`role="status"`), and styled with `.dt-pagination-summary`.
+- Numbers aren't formatted by default, so server-rendered and browser text always match. Format them in `renderSummary` if you like.
 
 ### Empty state
 
@@ -450,7 +476,7 @@ const columns: Column<Product>[] = [
 ];
 ```
 
-`SortState` is `{ key: string; direction: "asc" | "desc" }`. Both `SortState` and `SortDirection` are exported as types.
+`SortState` is `{ key: string; direction: "asc" | "desc" }`. `SortState`, `SortDirection` and `PaginationSummary` are exported as types.
 
 ### `<Pagination>` props (`PaginationProps`)
 
@@ -463,6 +489,9 @@ const columns: Column<Product>[] = [
 | `pageSizeOptions`  | `number[]`               | -            | Choices in the rows-per-page selector                          |
 | `onPageSizeChange` | `(size: number) => void` | -            | Shows the rows-per-page selector when set together with `pageSizeOptions` |
 | `showPageSizeSelector` | `boolean`            | `true`       | Set to `false` to hide the rows-per-page selector              |
+| `totalCount`       | `number`                 | -            | Rows across all pages, for the summary                         |
+| `showSummary`      | `boolean`                | `false`      | Shows "Showing 1–25 of 312". Needs `pageSize` and `totalCount` |
+| `renderSummary`    | `(summary: PaginationSummary) => React.ReactNode` | - | Custom summary content. Shows the summary              |
 | `siblingCount`     | `number`                 | `1`          | Number of page buttons shown on each side of the current page  |
 | `className`        | `string`                 | -            | Extra classes for the pagination bar                           |
 
@@ -491,6 +520,7 @@ There are two ways to change how the table looks.
 | `.dt-sort-icon`            | Sort direction arrow             |
 | `.dt-align-left`, `.dt-align-center`, `.dt-align-right` | Header and body cells of columns with `align` |
 | `.dt-pagination-container` | Pagination bar (`<nav>`)         |
+| `.dt-pagination-summary`   | "Showing 1–25 of 312" text       |
 
 ```css
 /* Example: a darker header and roomier cells */

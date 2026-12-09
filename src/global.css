@@ -131,6 +131,11 @@
   }
 
   /* Table body */
+  .dt-pagination-summary {
+    @apply text-sm text-gray-700;
+    margin: 0 1rem 0 0;
+  }
+
   .dt-tbody {
     @apply bg-white divide-y divide-table-border;
   }
@@ -207,6 +212,10 @@
   @media (max-width: theme("breakpoint.tablet")) {
     .dt-pagination-container {
       @apply flex-col items-center;
+    }
+
+    .dt-pagination-summary {
+      margin: 0 0 0.5rem;
     }
   }
 

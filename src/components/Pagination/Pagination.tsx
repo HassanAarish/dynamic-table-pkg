@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import type { PaginationProps } from "../../types";
+import { formatSummary, getSummary } from "../../utils/summary";
 
 const DOTS = "...";
 function generatePages(
@@ -38,6 +39,9 @@ export const Pagination: React.FC<PaginationProps> = ({
   onPageSizeChange,
   pageSizeOptions,
   showPageSizeSelector = true,
+  totalCount,
+  showSummary = false,
+  renderSummary,
   siblingCount = 1,
   className,
 }) => {
@@ -47,9 +51,14 @@ export const Pagination: React.FC<PaginationProps> = ({
   const showPageButtons = totalPages > 1;
   const hasPageSizeSelector = Boolean(showPageSizeSelector && onPageSizeChange && pageSizeOptions?.length);
 
+  const summary =
+    (showSummary || renderSummary) && pageSize !== undefined && totalCount !== undefined
+      ? getSummary(currentPage, pageSize, totalCount)
+      : null;
+
   // Keep the bar while the page-size selector is available, even on a single
   // page; otherwise users who pick a large page size can't switch back.
-  if (!showPageButtons && !hasPageSizeSelector) return null;
+  if (!showPageButtons && !hasPageSizeSelector && !summary) return null;
 
   const pages = showPageButtons
     ? generatePages(currentPage, totalPages, siblingCount)
@@ -68,6 +77,12 @@ export const Pagination: React.FC<PaginationProps> = ({
       className={`dt-pagination-container flex items-center justify-between px-4 py-3 sm:px-6 ${className ?? ""}`}
       aria-label="Table pagination"
     >
+      {summary && (
+        <p className="dt-pagination-summary" role="status" aria-live="polite">
+          {renderSummary ? renderSummary(summary) : formatSummary(summary)}
+        </p>
+      )}
+
       {showPageButtons && (
       <ul className="flex items-center gap-1 -space-x-px">
         {/* Previous Button */}

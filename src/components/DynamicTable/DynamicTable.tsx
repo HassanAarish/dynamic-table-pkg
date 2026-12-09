@@ -28,6 +28,8 @@ export function DynamicTable<T>({
   pageSize: pageSizeProp = 10,
   pageSizeOptions = [5, 10, 20, 50],
   showPageSizeSelector = true,
+  showSummary = false,
+  renderSummary,
   loading: externalLoading,
   className,
   tableClassName,
@@ -59,6 +61,8 @@ export function DynamicTable<T>({
   // Rows and total count loaded by `fetchData` (server-side mode only)
   const [serverRows, setServerRows] = useState<T[]>([]);
   const [serverTotalCount, setServerTotalCount] = useState(0);
+  // Whether fetchData has returned a page yet, so the summary doesn't show "0 of 0" first
+  const [hasServerResult, setHasServerResult] = useState(false);
   const [loading, setLoading] = useState(false);
   // Keep failure presence separate from its value: promises can reject with null.
   const [failure, setFailure] = useState<{ error: unknown } | null>(null);
@@ -116,6 +120,7 @@ export function DynamicTable<T>({
         if (isStale) return;
         setServerRows(result?.rows ?? []);
         setServerTotalCount(result?.totalCount ?? 0);
+        setHasServerResult(true);
       })
       .catch((error) => {
         if (isStale) return;
@@ -172,6 +177,7 @@ export function DynamicTable<T>({
   };
 
   const isLoading = externalLoading !== undefined ? externalLoading : loading;
+  const summaryUnknown = !data && Boolean(fetchData) && (!hasServerResult || failure !== null);
 
   /** Props for one body row: the caller's own, plus clickability when onRowClick is set. */
   const rowProps = (row: T, rowIndex: number): React.HTMLAttributes<HTMLTableRowElement> => {
@@ -319,6 +325,10 @@ export function DynamicTable<T>({
         onPageSizeChange={handlePageSizeChange}
         pageSizeOptions={pageSizeOptions}
         showPageSizeSelector={showPageSizeSelector}
+        totalCount={totalCount}
+        // Server-side, the total isn't known before the first page, or valid after an error
+        showSummary={showSummary && !summaryUnknown}
+        renderSummary={summaryUnknown ? undefined : renderSummary}
         className={paginationClassName}
       />
     </div>
