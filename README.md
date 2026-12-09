@@ -327,7 +327,8 @@ export function MyList({ items }: { items: string[] }) {
 | `page`                | `number`                                                   | -                 | Controlled page: changes only call `onPageChange`. Makes `pageSize` controlled too. See [already-paged data](#4-data-thats-already-paged-url-driven-pages) |
 | `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page, or the current one when `page` is given |
 | `totalCount`          | `number`                                                   | -                 | With `data`: the total rows across all pages. `data` is then only the current page, shown as given |
-| `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector                                 |
+| `pageSizeOptions`     | `number[]`                                                 | `[5, 10, 20, 50]` | Choices in the rows-per-page selector. An empty array hides the selector |
+| `showPageSizeSelector` | `boolean`                                                 | `true`            | Set to `false` to hide the rows-per-page selector                     |
 | `loading`             | `boolean`                                                  | -                 | When set, controls the loading state instead of the built-in one      |
 | `className`           | `string`                                                   | -                 | Extra classes for the outer wrapper                                   |
 | `tableClassName`      | `string`                                                   | -                 | Extra classes for the `<table>` element                               |
@@ -445,6 +446,7 @@ the console automatically; use `onError` to report them if needed.
 | `pageSize`         | `number`                 | -            | Current value of the rows-per-page selector                    |
 | `pageSizeOptions`  | `number[]`               | -            | Choices in the rows-per-page selector                          |
 | `onPageSizeChange` | `(size: number) => void` | -            | Shows the rows-per-page selector when set together with `pageSizeOptions` |
+| `showPageSizeSelector` | `boolean`            | `true`       | Set to `false` to hide the rows-per-page selector              |
 | `siblingCount`     | `number`                 | `1`          | Number of page buttons shown on each side of the current page  |
 | `className`        | `string`                 | -            | Extra classes for the pagination bar                           |
 
