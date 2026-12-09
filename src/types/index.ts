@@ -1,3 +1,7 @@
+import type { PaginationSummary } from "../utils/summary";
+
+export type { PaginationSummary };
+
 export type SortDirection = "asc" | "desc";
 
 /** Which column the table is sorted by, and in which direction. */
@@ -39,6 +43,12 @@ export interface PaginationProps {
   onPageSizeChange?: (size: number) => void;
   /** Show the rows-per-page selector (default true). It also needs `onPageSizeChange` and some `pageSizeOptions`. */
   showPageSizeSelector?: boolean;
+  /** Rows across all pages. Needed for the summary. */
+  totalCount?: number;
+  /** Show "Showing 1–25 of 312" (default false). Needs `pageSize` and `totalCount`. */
+  showSummary?: boolean;
+  /** Custom summary content, e.g. for other wording or languages. Shows the summary. */
+  renderSummary?: (summary: PaginationSummary) => React.ReactNode;
   siblingCount?: number; // for ellipsis logic
   className?: string;
 }
@@ -104,6 +114,10 @@ export interface DynamicTableProps<T = any> {
   pageSizeOptions?: number[];
   /** Show the rows-per-page selector (default true). An empty `pageSizeOptions` hides it too. */
   showPageSizeSelector?: boolean;
+  /** Show "Showing 1–25 of 312" in the pagination bar (default false). */
+  showSummary?: boolean;
+  /** Custom summary content, e.g. for other wording or languages. Shows the summary. */
+  renderSummary?: (summary: PaginationSummary) => React.ReactNode;
   // Visual
   loading?: boolean; // external loading state for server‑side
   className?: string;

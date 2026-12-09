@@ -20,6 +20,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   - The README has a complete App Router example using search params.
 - `showPageSizeSelector` on `DynamicTable` and `Pagination`: set it to `false` to hide the rows-per-page selector ([#16](https://github.com/HassanAarish/dynamic-table-pkg/issues/16)). An empty `pageSizeOptions` still hides it too, and is now documented.
 - Per-column styling ([#17](https://github.com/HassanAarish/dynamic-table-pkg/issues/17)): `align` (`"left"`, `"center"` or `"right"`, including the sort button), `width`, `className` (header and cells), `headerClassName` and `cellClassName` (a string, or a function of the row). The classes come after the built-in ones, so they can override them. New styling classes: `.dt-align-left`, `.dt-align-center` and `.dt-align-right`.
+- A pagination summary, "Showing 1–25 of 312" ([#18](https://github.com/HassanAarish/dynamic-table-pkg/issues/18)). `showSummary` (default `false`) and `renderSummary` for custom wording, on `DynamicTable` and `Pagination` (which also gets `totalCount`). It's correct in client-side, server-side and controlled modes, stops at the total on the last page, and is announced to screen readers. New styling class `.dt-pagination-summary`, and a new exported type `PaginationSummary`.
 
 ### Changed
 
