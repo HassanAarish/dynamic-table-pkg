@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 ### Added
 
 - `rowKey` and `getRowKey` props choose each row's React key, for rows identified by something other than `id`, such as MongoDB's `_id` ([#12](https://github.com/HassanAarish/dynamic-table-pkg/issues/12)). Rows then keep their state, such as a typed input or an open menu, when sorting, paging or refetching moves them. Key values such as a MongoDB `ObjectId` are converted to text. Without either prop, the key is still `row.id`, then the row's position.
@@ -142,7 +144,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - TypeScript type definitions (`DynamicTableProps`, `PaginationProps`, `Column`).
 - Default styles built with Tailwind CSS v4.
 
-[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HassanAarish/dynamic-table-pkg/compare/v0.1.4...v0.2.0
