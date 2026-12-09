@@ -21,10 +21,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - `showPageSizeSelector` on `DynamicTable` and `Pagination`: set it to `false` to hide the rows-per-page selector ([#16](https://github.com/HassanAarish/dynamic-table-pkg/issues/16)). An empty `pageSizeOptions` still hides it too, and is now documented.
 - Per-column styling ([#17](https://github.com/HassanAarish/dynamic-table-pkg/issues/17)): `align` (`"left"`, `"center"` or `"right"`, including the sort button), `width`, `className` (header and cells), `headerClassName` and `cellClassName` (a string, or a function of the row). The classes come after the built-in ones, so they can override them. New styling classes: `.dt-align-left`, `.dt-align-center` and `.dt-align-right`.
 - A pagination summary, "Showing 1–25 of 312" ([#18](https://github.com/HassanAarish/dynamic-table-pkg/issues/18)). `showSummary` (default `false`) and `renderSummary` for custom wording, on `DynamicTable` and `Pagination` (which also gets `totalCount`). It's correct in client-side, server-side and controlled modes, stops at the total on the last page, and is announced to screen readers. New styling class `.dt-pagination-summary`, and a new exported type `PaginationSummary`.
+- Development warnings for props that would otherwise fail silently ([#19](https://github.com/HassanAarish/dynamic-table-pkg/issues/19)): invalid or duplicate columns, `data` entries that aren't objects, both or neither of `data` and `fetchData`, and a `defaultSort` or `sort` key that isn't a sortable column. They start with `[dynamic-table-pkg]`, appear once per table, and never appear in production builds.
 
 ### Changed
 
 - Rows no longer need an `id` of type string or number to satisfy TypeScript, so row types such as `{ _id: ObjectId }` or `{ id: bigint }` are accepted.
+
+### Fixed
+
+- An unsorted table with a column that has no `key` no longer crashes with "Cannot read properties of null (reading 'direction')". `columns` or `data` that isn't an array, and `null` rows, now render an empty table or empty cells instead of crashing, with a development warning explaining the problem ([#19](https://github.com/HassanAarish/dynamic-table-pkg/issues/19)).
 
 ## [0.3.1] - 2026-12-03
 

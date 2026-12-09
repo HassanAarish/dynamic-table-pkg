@@ -450,6 +450,27 @@ the console automatically; use `onError` to report them if needed.
 />
 ```
 
+### Development warnings
+
+In development, the table warns in the console about props that would otherwise fail
+silently, such as columns passed as strings or rows passed as React elements. Each warning
+starts with `[dynamic-table-pkg]` and appears once per table:
+
+```
+[dynamic-table-pkg] Column 0 should be an object like { key: "name", header: "Name" }, but received "name".
+```
+
+It checks for:
+
+- columns that aren't objects, or have no `key` or `header`
+- duplicate column keys
+- `data` entries that aren't objects (strings, React elements and so on)
+- both `data` and `fetchData` passed, or neither
+- a `defaultSort` or `sort` key that isn't a sortable column
+
+Production builds never warn: the check uses `process.env.NODE_ENV`, which your bundler
+(Vite, webpack, Next.js and others) sets to `"production"` in production builds.
+
 ### `Column<T>`
 
 | Property   | Type                                         | Default      | Description                                                         |

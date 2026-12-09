@@ -3,6 +3,7 @@ import type { DynamicTableProps, SortState } from "../../types";
 import { Pagination } from "../Pagination/Pagination";
 import { nextSort, sortRows } from "../../utils/sort";
 import { getKeyForRow } from "../../utils/rowKey";
+import { findPropProblems, isDevelopment } from "../../utils/devWarnings";
 import { hasTextSelection, isInsideInteractive } from "../../utils/rowClick";
 
 /** Arrow showing a column's sort direction (both arrows, dimmed, when not sorted by it). */
@@ -19,8 +20,8 @@ function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
 }
 
 export function DynamicTable<T>({
-  columns,
-  data,
+  columns: columnsProp,
+  data: dataProp,
   fetchData,
   initialPage = 1,
   page: controlledPage,
@@ -49,6 +50,21 @@ export function DynamicTable<T>({
   emptyMessage,
   renderEmpty,
 }: DynamicTableProps<T>) {
+  // Development warnings already logged by this table, so each appears once. They're
+  // checked while rendering, so they come before anything bad props could break.
+  const warnedRef = useRef<Set<string>>(new Set());
+  if (isDevelopment()) {
+    const problems = findPropProblems({ columns: columnsProp, data: dataProp, fetchData, defaultSort, sort: controlledSort });
+    for (const problem of problems) {
+      if (warnedRef.current.has(problem)) continue;
+      warnedRef.current.add(problem);
+      console.warn(problem);
+    }
+  }
+  // Columns or data that aren't arrays (warned about above) show an empty table instead of crashing.
+  const columns = Array.isArray(columnsProp) ? columnsProp : [];
+  const data = dataProp === undefined || Array.isArray(dataProp) ? dataProp : [];
+
   // `page` and `sort` props make the table controlled: it shows them as given and only
   // reports changes. Otherwise it keeps its own state, starting from the initial props.
   const isPageControlled = controlledPage !== undefined;
@@ -216,7 +232,7 @@ export function DynamicTable<T>({
         <thead className="dt-thead">
           <tr>
             {columns.map((col) => {
-              const direction = sort?.key === col.key ? sort.direction : null;
+              const direction = sort && sort.key === col.key ? sort.direction : null;
               return (
                 <th
                   key={col.key}
@@ -308,7 +324,7 @@ export function DynamicTable<T>({
                   >
                     {col.render
                       ? col.render(row, rowIndex)
-                      : (row as any)[col.key]}
+                      : (row as any)?.[col.key]}
                   </td>
                 ))}
               </tr>
