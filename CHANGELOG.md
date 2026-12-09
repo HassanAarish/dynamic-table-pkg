@@ -18,6 +18,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   - `page` makes the page and page size controlled: changes only call `onPageChange` / `onPageSizeChange`.
   - `sort` makes the sort controlled: header clicks only call `onSortChange`.
   - The README has a complete App Router example using search params.
+- `showPageSizeSelector` on `DynamicTable` and `Pagination`: set it to `false` to hide the rows-per-page selector ([#16](https://github.com/HassanAarish/dynamic-table-pkg/issues/16)). An empty `pageSizeOptions` still hides it too, and is now documented.
 
 ### Changed
 

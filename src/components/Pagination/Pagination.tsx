@@ -37,6 +37,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions,
+  showPageSizeSelector = true,
   siblingCount = 1,
   className,
 }) => {
@@ -44,11 +45,11 @@ export const Pagination: React.FC<PaginationProps> = ({
   const pageSizeSelectId = useId();
 
   const showPageButtons = totalPages > 1;
-  const showPageSizeSelector = Boolean(onPageSizeChange && pageSizeOptions?.length);
+  const hasPageSizeSelector = Boolean(showPageSizeSelector && onPageSizeChange && pageSizeOptions?.length);
 
   // Keep the bar while the page-size selector is available, even on a single
   // page; otherwise users who pick a large page size can't switch back.
-  if (!showPageButtons && !showPageSizeSelector) return null;
+  if (!showPageButtons && !hasPageSizeSelector) return null;
 
   const pages = showPageButtons
     ? generatePages(currentPage, totalPages, siblingCount)
@@ -132,7 +133,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       )}
 
       {/* Page Size Selector */}
-      {showPageSizeSelector && onPageSizeChange && pageSizeOptions && (
+      {hasPageSizeSelector && onPageSizeChange && pageSizeOptions && (
         <div className="ml-auto flex items-center gap-2">
           <label htmlFor={pageSizeSelectId} className="text-sm text-gray-700">
             Rows per page:

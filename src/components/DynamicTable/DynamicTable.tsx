@@ -24,6 +24,7 @@ export function DynamicTable<T>({
   totalCount: manualTotalCount,
   pageSize: pageSizeProp = 10,
   pageSizeOptions = [5, 10, 20, 50],
+  showPageSizeSelector = true,
   loading: externalLoading,
   className,
   tableClassName,
@@ -305,6 +306,7 @@ export function DynamicTable<T>({
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
         pageSizeOptions={pageSizeOptions}
+        showPageSizeSelector={showPageSizeSelector}
         className={paginationClassName}
       />
     </div>

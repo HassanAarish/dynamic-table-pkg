@@ -27,6 +27,8 @@ export interface PaginationProps {
   pageSizeOptions?: number[];
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  /** Show the rows-per-page selector (default true). It also needs `onPageSizeChange` and some `pageSizeOptions`. */
+  showPageSizeSelector?: boolean;
   siblingCount?: number; // for ellipsis logic
   className?: string;
 }
@@ -90,6 +92,8 @@ export interface DynamicTableProps<T = any> {
    */
   totalCount?: number;
   pageSizeOptions?: number[];
+  /** Show the rows-per-page selector (default true). An empty `pageSizeOptions` hides it too. */
+  showPageSizeSelector?: boolean;
   // Visual
   loading?: boolean; // external loading state for server‑side
   className?: string;
