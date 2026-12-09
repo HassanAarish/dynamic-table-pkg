@@ -139,6 +139,19 @@
     @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
   }
 
+  /* Column alignment (after .dt-th and .dt-td, so it wins over their text-left) */
+  .dt-align-left {
+    text-align: left;
+  }
+
+  .dt-align-center {
+    text-align: center;
+  }
+
+  .dt-align-right {
+    text-align: right;
+  }
+
   .dt-tr {
     @apply transition-colors duration-150;
   }

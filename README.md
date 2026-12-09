@@ -433,6 +433,22 @@ the console automatically; use `onError` to report them if needed.
 | `render`   | `(row: T, index: number) => React.ReactNode` | -            | Custom cell content. `index` is the row's position on the current page |
 | `sortable` | `boolean`                                    | -            | Lets users sort by this column by clicking its header               |
 | `sortFn`   | `(a: T, b: T) => number`                     | -            | Custom ascending comparison for client-side sorting (reversed for descending) |
+| `align`    | `"left" \| "center" \| "right"`              | `"left"`     | Alignment of the header and cells, e.g. `"right"` for numbers. Sort buttons follow it |
+| `width`    | `string \| number`                           | -            | Column width, e.g. `120` (pixels) or `"20%"`                        |
+| `className` | `string`                                    | -            | Extra classes for the header cell and every body cell               |
+| `headerClassName` | `string`                              | -            | Extra classes for the header cell only                              |
+| `cellClassName` | `string \| ((row: T, index: number) => string \| undefined)` | - | Extra classes for the body cells, or a function returning them per row |
+
+Column classes are added after the built-in `dt-th` / `dt-td` classes, so they can override them:
+
+```tsx
+const columns: Column<Product>[] = [
+  { key: "name", header: "Product", width: "40%" },
+  { key: "price", header: "Price", align: "right", sortable: true, render: (p) => `$${p.price.toFixed(2)}` },
+  { key: "stock", header: "Stock", align: "right", cellClassName: (p) => (p.stock === 0 ? "text-red-600" : undefined) },
+  { key: "notes", header: "Notes", className: "whitespace-normal" }, // let long text wrap
+];
+```
 
 `SortState` is `{ key: string; direction: "asc" | "desc" }`. Both `SortState` and `SortDirection` are exported as types.
 
@@ -473,6 +489,7 @@ There are two ways to change how the table looks.
 | `.dt-sort-button`          | Clickable header of a sortable column |
 | `.dt-sort-active`          | Added to the header button of the sorted column |
 | `.dt-sort-icon`            | Sort direction arrow             |
+| `.dt-align-left`, `.dt-align-center`, `.dt-align-right` | Header and body cells of columns with `align` |
 | `.dt-pagination-container` | Pagination bar (`<nav>`)         |
 
 ```css
