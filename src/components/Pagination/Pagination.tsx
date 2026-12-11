@@ -1,35 +1,7 @@
 import React, { useId } from "react";
 import type { PaginationProps } from "../../types";
 import { formatSummary, getSummary } from "../../utils/summary";
-
-const DOTS = "...";
-function generatePages(
-  current: number,
-  total: number,
-  siblingCount = 1
-): (number | string)[] {
-  const totalNumbers = siblingCount * 2 + 5;
-  if (total <= totalNumbers) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-
-  const leftSiblingIndex = Math.max(current - siblingCount, 2);
-  const rightSiblingIndex = Math.min(current + siblingCount, total - 1);
-
-  const showLeftDots = leftSiblingIndex > 2;
-  const showRightDots = rightSiblingIndex < total - 1;
-
-  const pages: (number | string)[] = [1];
-
-  if (showLeftDots) pages.push(DOTS);
-  for (let i = leftSiblingIndex; i <= rightSiblingIndex; i++) {
-    pages.push(i);
-  }
-  if (showRightDots) pages.push(DOTS);
-  pages.push(total);
-
-  return pages;
-}
+import { DOTS, generatePages } from "../../utils/pages";
 
 export const Pagination: React.FC<PaginationProps> = ({
   currentPage,
