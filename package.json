@@ -1,6 +1,6 @@
 {
   "name": "dynamic-table-pkg",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A React dynamic table with built-in pagination and Tailwind CSS styling",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
