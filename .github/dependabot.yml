@@ -41,6 +41,12 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Other packages wait 3 days after a release; this package's own releases don't,
+    # so the live demo shows a new version right away.
+    cooldown:
+      default-days: 3
+      exclude:
+        - dynamic-table-pkg
     labels:
       - dependencies
     commit-message:
