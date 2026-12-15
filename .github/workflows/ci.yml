@@ -28,3 +28,23 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm pack --dry-run
+
+  # The demo in examples/demo uses the published dynamic-table-pkg from npm. Dependabot updates
+  # it as soon as a new version is out, so this checks that the demo still type-checks and
+  # builds with it before the update is merged.
+  demo:
+    name: Demo builds
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/demo
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run build
