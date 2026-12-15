@@ -38,11 +38,12 @@ updates:
   # dynamic-table-pkg version, plus its own React and Vite versions.
   - package-ecosystem: npm
     directory: /examples/demo
+    # Checked daily, so a new dynamic-table-pkg release reaches the live demo within a day.
     schedule:
-      interval: weekly
-      day: monday
-    # Other packages wait 3 days after a release; this package's own releases don't,
-    # so the live demo shows a new version right away.
+      interval: daily
+    # In this entry, other packages (React, Vite…) wait 3 days after a release, time for a
+    # bad release to be caught. dynamic-table-pkg's own releases don't wait.
+    # The "Demo builds" CI job checks each update before it's merged.
     cooldown:
       default-days: 3
       exclude:
