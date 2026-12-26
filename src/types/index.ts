@@ -64,6 +64,12 @@ export interface DynamicTableProps<T = any> {
     pageSize: number,
     sort: SortState | null
   ) => Promise<{ rows: T[]; totalCount: number }>;
+  /**
+   * With `fetchData`: change this value (e.g. increment a number) to load the current page
+   * again, keeping the page, page size and sort. Use it after the app changes the data, such
+   * as adding or deleting a row. A new `fetchData` instead goes back to page 1.
+   */
+  reloadKey?: unknown;
   // Row identity
   /**
    * The field that identifies each row, used as the row's React key, e.g. "_id" for

@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- `reloadKey` prop: with `fetchData`, change it (for example increment a number) to load the current page again, keeping the page, page size and sort ([#44](https://github.com/HassanAarish/dynamic-table-pkg/issues/44)). Use it after the app changes the data itself, such as adding or deleting a row, instead of making a new `fetchData` with a dummy dependency.
+
+### Fixed
+
+- A new `fetchData`, such as one made for a new search, now goes back to page 1 and calls `onPageChange(1)`, as a sort change does ([#43](https://github.com/HassanAarish/dynamic-table-pkg/issues/43)). Before, the table stayed on the current page: a search from page 3 first asked for page 3 of the new results, flashed "No data available" when there were fewer pages, then landed on the last page instead of the first. The old page is no longer requested from the new function. A controlled `page` is left as it is.
+
 ## [0.4.1] - 2026-12-11
 
 ### Fixed

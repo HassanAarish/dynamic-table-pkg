@@ -158,7 +158,7 @@ For large datasets, pass a `fetchData` function. The table calls it with the cur
 
 `fetchData` must return `{ rows, totalCount }`, where `totalCount` is the total number of rows on the server, not just on this page.
 
-> **Tip:** define `fetchData` outside your component, or wrap it in `useCallback`. If you pass a new function on every render, the table fetches again each time your component re-renders.
+> **Tip:** define `fetchData` outside your component, or wrap it in `useCallback`. A new `fetchData` means new results, so the table goes back to page 1 and fetches again. If you pass a new function on every render, that happens each time your component re-renders.
 
 **TypeScript (TSX)**
 
@@ -215,6 +215,30 @@ async function fetchProducts(page, pageSize) {
 export default function ProductsTable() {
   return <DynamicTable columns={columns} fetchData={fetchProducts} pageSize={10} />;
 }
+```
+
+**Searching and filtering:** make a new `fetchData` when the filter changes, e.g. with `useCallback` and the search text as a dependency. The table then starts again from page 1, so a new search always shows its first page.
+
+```tsx
+const fetchUsers = useCallback(
+  (page: number, pageSize: number) => api(`/users?page=${page}&pageSize=${pageSize}&search=${search}`),
+  [search]
+);
+
+<DynamicTable columns={columns} fetchData={fetchUsers} />;
+```
+
+**Reloading after a change:** when your app changes the data itself, such as adding or deleting a row, change `reloadKey` to load the current page again. The page, page size and sort stay as they are.
+
+```tsx
+const [reloadKey, setReloadKey] = useState(0);
+
+async function addProduct(product: NewProduct) {
+  await api.createProduct(product);
+  setReloadKey((key) => key + 1); // load this page again
+}
+
+<DynamicTable columns={columns} fetchData={fetchProducts} reloadKey={reloadKey} />;
 ```
 
 ### 3. Sorting
@@ -322,7 +346,8 @@ export function MyList({ items }: { items: string[] }) {
 | :-------------------- | :--------------------------------------------------------- | :---------------- | :-------------------------------------------------------------------- |
 | `columns`             | `Column<T>[]`                                              | **Required**      | The table's columns                                                   |
 | `data`                | `T[]`                                                      | -                 | All rows, for client-side pagination                                  |
-| `fetchData`           | `(page, pageSize, sort) => Promise<{ rows: T[]; totalCount: number }>` | -     | Loads one page of rows, for server-side pagination. `sort` is `SortState` or `null` |
+| `fetchData`           | `(page, pageSize, sort) => Promise<{ rows: T[]; totalCount: number }>` | -     | Loads one page of rows, for server-side pagination. `sort` is `SortState` or `null`. A new function goes back to page 1 |
+| `reloadKey`           | `unknown`                                                  | -                 | With `fetchData`: change it (e.g. increment a number) to load the current page again, keeping the page and sort. See [Server-side pagination](#2-server-side-pagination) |
 | `initialPage`         | `number`                                                   | `1`               | The page shown first. Ignored when `page` is given                    |
 | `page`                | `number`                                                   | -                 | Controlled page: changes only call `onPageChange`. Makes `pageSize` controlled too. See [already-paged data](#4-data-thats-already-paged-url-driven-pages) |
 | `pageSize`            | `number`                                                   | `10`              | The initial number of rows per page, or the current one when `page` is given |
