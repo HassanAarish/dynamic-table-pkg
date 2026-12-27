@@ -23,6 +23,7 @@ export function DynamicTable<T>({
   columns: columnsProp,
   data: dataProp,
   fetchData,
+  reloadKey,
   initialPage = 1,
   page: controlledPage,
   totalCount: manualTotalCount,
@@ -86,6 +87,26 @@ export function DynamicTable<T>({
   const [sortState, setSortState] = useState<SortState | null>(defaultSort ?? null);
   const onErrorRef = useRef(onError);
 
+  // A new `fetchData` (e.g. for a new search) means new results: go back to page 1, as a
+  // sort change does. This happens while rendering, before the fetch effect runs, so the
+  // old page is never requested from the new function. A controlled page is the parent's.
+  // (Functions in state need the updater form, or React would call them.)
+  const [lastFetchData, setLastFetchData] = useState(() => fetchData);
+  const [notifyPageReset, setNotifyPageReset] = useState(false);
+  if (fetchData !== lastFetchData) {
+    setLastFetchData(() => fetchData);
+    if (!isPageControlled && pageState !== 1) {
+      setPageState(1);
+      setNotifyPageReset(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!notifyPageReset) return;
+    setNotifyPageReset(false);
+    onPageChange?.(1);
+  }, [notifyPageReset]);
+
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
@@ -116,7 +137,8 @@ export function DynamicTable<T>({
     }
   }, [isPageControlled, currentPage, page]);
 
-  // Server-side fetching
+  // Server-side fetching. `retryCount` (the error state's Retry) and `reloadKey` (the app's
+  // own reload) load the same page again.
   useEffect(() => {
     if (!fetchData) {
       setFailure(null);
@@ -151,7 +173,7 @@ export function DynamicTable<T>({
     return () => {
       isStale = true;
     };
-  }, [fetchData, page, pageSize, sort, retryCount]);
+  }, [fetchData, page, pageSize, sort, retryCount, reloadKey]);
 
   // Client-side: sort all rows first, then take the current page.
   const sortedData = useMemo(
